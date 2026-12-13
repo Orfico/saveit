@@ -1,7 +1,8 @@
-from django.core.mail.backends.base import BaseEmailBackend
-import resend
-import os
 import logging
+import os
+
+import resend
+from django.core.mail.backends.base import BaseEmailBackend
 
 logger = logging.getLogger(__name__)
 

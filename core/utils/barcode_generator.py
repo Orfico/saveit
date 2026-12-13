@@ -1,11 +1,12 @@
 # core/utils/barcode_generator.py
 
+import logging
+from io import BytesIO
+
 import barcode
 from barcode.writer import ImageWriter
-from PIL import Image
-from io import BytesIO
 from django.core.files.base import ContentFile
-import logging
+from PIL import Image
 
 logger = logging.getLogger(__name__)
 
@@ -37,10 +38,14 @@ class BarcodeGenerator:
         is_numeric = code.isdigit()
         
         if is_numeric:
-            if len(code) == 13: return 'ean13'
-            if len(code) == 8:  return 'ean8'
-            if len(code) == 12: return 'upca'
-            if len(code) % 2 == 0: return 'itf'
+            if len(code) == 13:
+                return 'ean13'
+            if len(code) == 8:
+                return 'ean8'
+            if len(code) == 12:
+                return 'upca'
+            if len(code) % 2 == 0:
+                return 'itf'
         
         # Default for alphanumeric or other lengths
         return 'code128'
@@ -135,5 +140,5 @@ class BarcodeGenerator:
             else:  # code128
                 return len(code) > 0
                 
-        except:
+        except Exception:
             return False

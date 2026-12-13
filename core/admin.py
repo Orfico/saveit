@@ -1,5 +1,7 @@
 from django.contrib import admin
-from .models import Category, Transaction, LoyaltyCard
+
+from .models import Category, LoyaltyCard, Transaction
+
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):

@@ -1,0 +1,8 @@
+# Development-only dependencies.
+# Install with:  pip install -r requirements-dev.txt
+# (production dependencies live in requirements.txt)
+
+-r requirements.txt
+
+# Linter / import sorter / formatter
+ruff==0.17.7

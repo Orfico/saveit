@@ -1,11 +1,13 @@
 # core/tests/test_views.py
 import json
-from django.test import TestCase, Client
-from django.contrib.auth.models import User
-from django.urls import reverse
-from core.models import Transaction, Category
-from decimal import Decimal
 from datetime import date, timedelta
+from decimal import Decimal
+
+from django.contrib.auth.models import User
+from django.test import Client, TestCase
+from django.urls import reverse
+
+from core.models import Category, Transaction
 
 
 class TransactionSearchViewTest(TestCase):

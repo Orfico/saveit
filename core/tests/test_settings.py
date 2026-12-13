@@ -1,6 +1,6 @@
 # core/tests/test_settings.py
 from django.contrib.auth.models import User
-from django.test import Client, TestCase
+from django.test import TestCase
 from django.urls import reverse
 
 from core.models import FamilyMember, FamilyProfile
@@ -36,7 +36,7 @@ class SettingsViewTest(TestCase):
     def test_settings_requires_login(self):
         self.client.logout()
         response = self.client.get(reverse('core:settings'))
-        self.assertRedirects(response, f'/login/?next=/settings/')
+        self.assertRedirects(response, '/login/?next=/settings/')
 
 
 class AddFamilyMemberViewTest(TestCase):

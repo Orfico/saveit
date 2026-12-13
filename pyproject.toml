@@ -1,0 +1,26 @@
+[tool.ruff]
+# Target the Python version the project runs on.
+target-version = "py312"
+line-length = 100
+
+# Directories ruff should not touch.
+extend-exclude = [
+    "venv312",
+    "staticfiles",
+    "media",
+    "barcodes",
+    "*/migrations/*",
+    "manage.py",
+]
+
+[tool.ruff.lint]
+# Conservative, high-signal rule set:
+#   E4/E7/E9 - import, statement and syntax errors (pycodestyle)
+#   F        - pyflakes (unused imports/variables, undefined names, ...)
+#   I        - import sorting / organisation
+# E501 (line too long) is intentionally left out: we are not running the
+# formatter, so it would only produce noise that cannot be auto-fixed.
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["core", "finance_app"]

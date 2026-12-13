@@ -1,11 +1,12 @@
 # core/tests/test_csv.py
 
-import io
 import csv
-from django.test import TestCase
-from django.urls import reverse
+import io
+
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from core.models import Category, Transaction

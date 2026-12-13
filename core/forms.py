@@ -1,10 +1,11 @@
 # core/forms.py
 from django import forms
-from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
-from .models import Transaction, Category, FamilyProfile
+
+from .models import Category, FamilyProfile, Transaction
 
 
 class CommaSafeDecimalField(forms.DecimalField):

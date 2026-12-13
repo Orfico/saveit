@@ -1,11 +1,9 @@
 # core/tests/test_loyalty_cards.py
 
-import json
-from django.test import TestCase, Client
 from django.contrib.auth.models import User
-from unittest.mock import patch, MagicMock
-from django.core.files.base import ContentFile
-from core.models import LoyaltyCard, FamilyProfile, FamilyMember
+from django.test import Client, TestCase
+
+from core.models import FamilyMember, FamilyProfile, LoyaltyCard
 from core.utils.barcode_generator import BarcodeGenerator
 
 

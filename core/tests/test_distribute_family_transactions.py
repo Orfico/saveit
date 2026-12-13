@@ -10,7 +10,6 @@ from django.test import TestCase
 from core.models import Category, FamilyMember, FamilyProfile, Transaction
 from core.signals import propagate_family_transaction
 
-
 # ── helpers ──────────────────────────────────────────────────────────────────
 
 def make_user(username):
