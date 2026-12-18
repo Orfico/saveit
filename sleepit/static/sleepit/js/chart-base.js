@@ -48,25 +48,6 @@ window.SleepItCharts = (function () {
     }
   }
 
-  /* Polar area and radar read off a radial scale. Chart.js paints a white
-     box behind each of its tick labels, which on a dark card shows up as a
-     stack of grey rectangles with unreadable numbers inside. */
-  function radialScale() {
-    return {
-      r: {
-        beginAtZero: true,
-        ticks: {
-          showLabelBackdrop: false,
-          backdropColor: 'transparent',
-          color: Chart.defaults.color,
-          precision: 0,
-        },
-        grid: { color: grid() },
-        angleLines: { color: grid() },
-      },
-    };
-  }
-
   function width(el) {
     return (el.parentNode && el.parentNode.clientWidth) || el.clientWidth || 0;
   }
@@ -170,7 +151,6 @@ window.SleepItCharts = (function () {
     dark: dark,
     grid: grid,
     surface: surface,
-    radialScale: radialScale,
     make: make,
     truncate: truncate,
     categoryTicks: categoryTicks,
