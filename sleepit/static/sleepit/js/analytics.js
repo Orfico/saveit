@@ -18,12 +18,12 @@
 
   var PALETTE = ['#7c3aed', '#0891b2', '#ca8a04', '#be123c', '#15803d', '#475569'];
 
-  function bar(id, labels, values, horizontal) {
+  function bar(id, labels, values, horizontal, colours) {
     make(id, {
       type: 'bar',
       data: {
         labels: labels,
-        datasets: [{ data: values, backgroundColor: PALETTE[0], borderRadius: 4 }]
+        datasets: [{ data: values, backgroundColor: colours || PALETTE[0], borderRadius: 4 }]
       },
       options: {
         indexAxis: horizontal ? 'y' : 'x',
@@ -74,21 +74,21 @@
   }
 
   if (d.domains && Object.keys(d.domains).length) {
+    // Was a polar area. Every slice there has the same angle and only the
+    // radius carries the value, so 24 against 21 reads as a third bigger —
+    // and its radial tick labels are centred on the axis, where the slices
+    // cover half of each number. Bars put the labels beside the data and the
+    // values on an axis you can read.
     var names = { environmental: 'Ambientale', behavioural: 'Comportamentale',
                   psychological: 'Psicologico', physiological: 'Fisiologico' };
-    var keys = Object.keys(d.domains);
-    make('chartDomains', {
-      type: 'polarArea',
-      data: {
-        labels: keys.map(function (k) { return names[k] || k; }),
-        datasets: [{ data: keys.map(function (k) { return d.domains[k]; }), backgroundColor: PALETTE }]
-      },
-      options: {
-        responsive: true, maintainAspectRatio: false,
-        scales: base.radialScale(),
-        plugins: { legend: { labels: { boxWidth: 12 } } }
-      }
-    }, { sideLegend: true });
+    var order = Object.keys(d.domains).sort(function (a, b) {
+      return d.domains[b] - d.domains[a];
+    });
+    bar('chartDomains',
+        order.map(function (k) { return names[k] || k; }),
+        order.map(function (k) { return d.domains[k]; }),
+        true,
+        order.map(function (_k, i) { return PALETTE[i % PALETTE.length]; }));
   }
 
   if (d.latency && d.latency.length) {

@@ -34,9 +34,9 @@ class LegendTests(TestCase):
         self.assertIn("addEventListener('resize'", base)
         self.assertIn('chart.update()', base)
 
-    def test_both_side_legends_opt_in(self):
-        """The doughnut and the polar area are the two with a legend."""
-        self.assertEqual(self.sources['analytics.js'].count('sideLegend: true'), 2)
+    def test_only_the_doughnut_still_needs_a_side_legend(self):
+        """Causes-by-domain became bars, which label themselves on the axis."""
+        self.assertEqual(self.sources['analytics.js'].count('sideLegend: true'), 1)
 
 
 class LongLabelTests(TestCase):
@@ -97,12 +97,6 @@ class DarkThemeTests(TestCase):
     def setUp(self):
         self.base = (JS / 'chart-base.js').read_text(encoding='utf-8')
 
-    def test_the_radial_tick_backdrop_is_turned_off(self):
-        """Chart.js paints a white box behind each radial tick label, which on
-        a dark card is a stack of grey rectangles with unreadable numbers."""
-        self.assertIn('showLabelBackdrop: false', self.base)
-        self.assertIn("backdropColor: 'transparent'", self.base)
-
     def test_arc_separators_follow_the_card(self):
         """Slices are separated with white by default: a bright outline on dark."""
         self.assertIn('surface', self.base)
@@ -112,9 +106,27 @@ class DarkThemeTests(TestCase):
         """Catches any scale not coloured by hand."""
         self.assertIn('Chart.defaults.borderColor', self.base)
 
-    def test_the_polar_chart_uses_the_themed_radial_scale(self):
-        analytics = (JS / 'analytics.js').read_text(encoding='utf-8')
-        self.assertIn('base.radialScale()', analytics)
+
+class ChartTypeTests(TestCase):
+    """Causes-by-domain was a polar area, where every slice has the same angle
+    and only the radius carries the value: 24 against 21 reads as a third
+    bigger. Its radial labels also sat under the slices."""
+
+    def setUp(self):
+        self.sources = {p.name: p.read_text(encoding='utf-8') for p in JS.glob('*.js')}
+
+    def test_no_chart_is_built_on_a_radial_axis(self):
+        for name, source in self.sources.items():
+            with self.subTest(name=name):
+                self.assertNotIn("type: 'polarArea'", source)
+                self.assertNotIn("type: 'radar'", source)
+
+    def test_domains_are_ordered_largest_first(self):
+        """A ranked bar chart can be read at a glance; a polar area cannot."""
+        self.assertIn('d.domains[b] - d.domains[a]', self.sources['analytics.js'])
+
+    def test_each_domain_keeps_its_own_colour(self):
+        self.assertIn('PALETTE[i % PALETTE.length]', self.sources['analytics.js'])
 
 
 class ThemeToggleTests(TestCase):
