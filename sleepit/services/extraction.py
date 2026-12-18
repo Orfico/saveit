@@ -54,7 +54,15 @@ INITIAL_MARKERS = (
 MAINTENANCE_MARKERS = (
     'risveglio', 'svegliato', 'mi sono svegliato', 'risvegli',
 )
-INTAKE_MARKERS = ('sonirem', 'assunzione', 'assunto', 'gocce')
+INTAKE_MARKERS = ('sonirem', 'assunzione', 'assunto', 'assunti', 'gocce')
+BEDTIME_MARKERS = ('a letto', 'coricato', 'addormentarmi', 'andato a dormire')
+# Word-bounded: "svegliato" contains "sveglia", and a mid-night awakening
+# is not the morning wake-up.
+WAKE_RE = re.compile(r'\bsveglia\b')
+# How far a marker may sit from a time and still describe it, and what it
+# costs to reach across a full stop to find one.
+MARKER_MAX_DISTANCE = 60
+CROSS_SENTENCE_PENALTY = 25
 
 
 def strip_accents(text):
@@ -88,41 +96,97 @@ def _parse_hm(hour, minute):
     return None
 
 
-def extract_times(text):
-    """Return every clock time in *text*, in order, as ``(time, context)``."""
+def find_times(text):
+    """Every clock time in *text* as ``(value, position)`` in the normalised text."""
     found = []
     norm = normalize(text)
     for m in TIME_RE.finditer(norm):
         if m.group('word'):
             value = time(WORD_HOURS[m.group('word')], 0)
+            position = m.start('word')
         else:
             value = _parse_hm(m.group('h'), m.group('m'))
-        if value is None:
-            continue
-        start = max(0, m.start() - 60)
-        found.append((value, norm[start:m.end() + 40]))
+            # Anchor on the digits, not on m.start(): the optional preposition
+            # ("verso le") is part of the match and would shift one time's
+            # position but not its neighbour's, skewing every distance.
+            position = m.start('h')
+        if value is not None:
+            found.append((value, position))
     return found
 
 
+def extract_times(text):
+    """Every clock time in *text*, in order."""
+    return [(value, normalize(text)[max(0, pos - 60):pos + 40])
+            for value, pos in find_times(text)]
+
+
+def _marker_positions(norm, markers):
+    positions = []
+    for marker in markers:
+        positions.extend(m.start() for m in re.finditer(re.escape(marker), norm))
+    return positions
+
+
+def _sentence_of(norm):
+    """Return a function mapping a character offset to its sentence number."""
+    boundaries = [m.start() for m in re.finditer(r'[.;]', norm)]
+
+    def index(position):
+        return sum(1 for b in boundaries if b < position)
+
+    return index
+
+
 def assign_times(text):
-    """Map the clock times in a narrative note onto bedtime/intake/wake."""
-    times = extract_times(text)
+    """Map the clock times in a note onto bedtime / intake / wake.
+
+    A fixed context window around each time reaches into the neighbouring
+    clause and mislabels notes like "Risveglio a 01:20 ..., assunzione Sonirem
+    alle 02:45", where both times sit near the word "assunzione". So instead
+    every time is scored by its distance to the nearest marker of each kind,
+    and each field keeps the closest candidate.
+    """
+    times = find_times(text)
     if not times:
         return {}
 
     norm = normalize(text)
-    result = {}
+    markers = {
+        'intake_time': _marker_positions(norm, INTAKE_MARKERS),
+        'bedtime': _marker_positions(norm, BEDTIME_MARKERS),
+        'final_wake': [m.start() for m in WAKE_RE.finditer(norm)],
+    }
 
-    for value, context in times:
-        if 'a letto' in context or 'addormentarmi' in context or 'coricato' in context:
-            result.setdefault('bedtime', value)
-        elif 'sveglia alle' in context or 'sveglia verso' in context:
-            result['final_wake'] = value
-        elif any(marker in context for marker in INTAKE_MARKERS):
-            result['intake_time'] = value
+    sentence_of = _sentence_of(norm)
+
+    def cost(position, marker):
+        """Distance, penalised when the marker sits in another sentence.
+
+        "... intorno a mezzanotte. Sveglia alle 07:30" puts the word "sveglia"
+        twelve characters from midnight, but a full stop separates two events:
+        without the penalty the intake time is filed as the wake-up time.
+        """
+        penalty = 0 if sentence_of(position) == sentence_of(marker) else CROSS_SENTENCE_PENALTY
+        return abs(position - marker) + penalty
+
+    best = {}
+    for value, position in times:
+        scored = []
+        for name, places in markers.items():
+            if places:
+                scored.append((min(cost(position, p) for p in places), name))
+        scored = [(d, n) for d, n in scored if d <= MARKER_MAX_DISTANCE]
+        if not scored:
+            continue
+        distance, name = min(scored)
+        if name not in best or distance < best[name][0]:
+            best[name] = (distance, value)
+
+    result = {name: value for name, (_distance, value) in best.items()}
 
     # A trailing "sveglia alle 07:45" is the morning, whatever else matched.
-    tail = re.search(r'sveglia (?:alle|verso le|verso)\s*(\d{1,2})[:.](\d{2})', norm)
+    tail = re.search(r'sveglia (?:alle|verso le|verso)?\s*(\d{1,2})[:.](\d{2})', norm)
     if tail:
         value = _parse_hm(tail.group(1), tail.group(2))
         if value:

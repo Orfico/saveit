@@ -14,6 +14,14 @@ from sleepit.models import (
 INPUT = ('w-full rounded-lg border border-gray-300 px-3 py-2.5 '
          'focus:outline-none focus:ring-2 focus:ring-indigo-500')
 
+# <input type="date"> and <input type="time"> only accept ISO values. Under
+# an Italian or French locale Django would localise them to 17/12/2026, which
+# the native control silently rejects, leaving the field blank. Pinning the
+# widget format is the fix; the browser still *displays* it in the user's
+# own format.
+DATE_FORMAT = '%Y-%m-%d'
+TIME_FORMAT = '%H:%M'
+
 
 def visible_to(model, user):
     return model.objects.filter(Q(user=None) | Q(user=user))
@@ -36,15 +44,19 @@ class SleepNightForm(forms.ModelForm):
             'night_wakes', 'onset_type', 'strategies', 'note',
         ]
         widgets = {
-            'date': forms.DateInput(attrs={'type': 'date', 'class': INPUT}),
+            'date': forms.DateInput(format=DATE_FORMAT,
+                                    attrs={'type': 'date', 'class': INPUT}),
             'drops': forms.NumberInput(attrs={
                 'min': 0, 'max': 60, 'inputmode': 'numeric',
                 'class': 'w-24 text-center text-2xl font-bold rounded-lg '
                          'border border-gray-300 py-2',
             }),
-            'bedtime': forms.TimeInput(attrs={'type': 'time', 'class': INPUT}),
-            'intake_time': forms.TimeInput(attrs={'type': 'time', 'class': INPUT}),
-            'final_wake': forms.TimeInput(attrs={'type': 'time', 'class': INPUT}),
+            'bedtime': forms.TimeInput(format=TIME_FORMAT,
+                                       attrs={'type': 'time', 'class': INPUT}),
+            'intake_time': forms.TimeInput(format=TIME_FORMAT,
+                                       attrs={'type': 'time', 'class': INPUT}),
+            'final_wake': forms.TimeInput(format=TIME_FORMAT,
+                                       attrs={'type': 'time', 'class': INPUT}),
             'night_wakes': forms.NumberInput(attrs={'min': 0, 'max': 20, 'class': INPUT}),
             'onset_type': forms.Select(attrs={'class': INPUT}),
             'strategies': forms.CheckboxSelectMultiple(),
@@ -128,7 +140,8 @@ class SleepProfileForm(forms.ModelForm):
         model = SleepProfile
         fields = ['acute_phase_end', 'default_drops']
         widgets = {
-            'acute_phase_end': forms.DateInput(attrs={'type': 'date', 'class': INPUT}),
+            'acute_phase_end': forms.DateInput(
+                format=DATE_FORMAT, attrs={'type': 'date', 'class': INPUT}),
             'default_drops': forms.NumberInput(attrs={'min': 0, 'max': 60, 'class': INPUT}),
         }
 
