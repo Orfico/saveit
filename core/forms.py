@@ -141,7 +141,10 @@ class TransactionForm(forms.ModelForm):
         fields = ['date', 'description', 'category', 'notes', 'is_recurring',
                   'recurrence_interval', 'recurrence_days', 'paid_by']
         widgets = {
-            'date': forms.DateInput(attrs={
+            # <input type="date"> only accepts an ISO value: under a non-English
+            # locale Django localises it to 17/12/2026 and the native control
+            # renders blank, so editing a transaction loses its date.
+            'date': forms.DateInput(format='%Y-%m-%d', attrs={
                 'type': 'date',
                 'class': 'border border-gray-300 px-4 py-2 rounded-lg w-full focus:ring-2 focus:ring-blue-500'
             }),

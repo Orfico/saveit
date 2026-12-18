@@ -58,6 +58,39 @@ class TimeExtractionTests(TestCase):
         self.assertEqual(found.get('bedtime'), time(23, 30))
         self.assertEqual(found.get('final_wake'), time(7, 45))
 
+    def test_intake_wins_over_a_nearby_bedtime_word(self):
+        """17/12: "non riuscivo ad addormentarmi, Sonirem assunto verso le 00:30"
+        — 00:30 is when it was taken, not when he went to bed."""
+        note = ('Serie TV fino alle 23, orario di caricamento ritardato di quasi '
+                "un'ora. Stanco e assonnato ma non riuscivo ad addormentarmi, "
+                'Sonirem assunto verso le 00:30')
+        found = extraction.assign_times(note)
+        self.assertEqual(found.get('intake_time'), time(0, 30))
+        self.assertIsNone(found.get('bedtime'))
+
+    def test_bedtime_still_wins_when_no_intake_marker_is_near(self):
+        """19/11: the 23:00 is the attempt to sleep, the 01:00 is the intake."""
+        note = ('Tentativo di addormentarmi verso le 23:00, ancora sveglio verso '
+                "mezzanotte. Tentata meditazione guidata, assunzione Sonirem verso l'una")
+        found = extraction.assign_times(note)
+        self.assertEqual(found.get('bedtime'), time(23, 0))
+        self.assertEqual(found.get('intake_time'), time(1, 0))
+
+    def test_a_preposition_does_not_skew_the_distance(self):
+        """04/12: "Verso le 23:00 a letto, 23:50 ancora sveglio" — bed at 23:00."""
+        found = extraction.assign_times(
+            'Verso le 23:00 a letto, 23:50 ancora sveglio. Assunto sonirem '
+            'intorno a mezzanotte. Sveglia alle 07:30.')
+        self.assertEqual(found.get('bedtime'), time(23, 0))
+        self.assertEqual(found.get('intake_time'), time(0, 0))
+        self.assertEqual(found.get('final_wake'), time(7, 30))
+
+    def test_a_later_clause_does_not_steal_an_earlier_time(self):
+        """18/11: the awakening is at 01:20, the intake at 02:45."""
+        found = extraction.assign_times(
+            'Risveglio a 01:20 per stimolo vescica, assunzione Sonirem alle 02:45')
+        self.assertEqual(found.get('intake_time'), time(2, 45))
+
     def test_rejects_impossible_clock_values(self):
         self.assertEqual(extraction.extract_times('alle 99:99'), [])
 

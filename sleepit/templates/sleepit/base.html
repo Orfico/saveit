@@ -29,8 +29,10 @@
     </style>
     {% block extra_css %}{% endblock %}
 
-    {# SleepIt installs as its own icon: separate manifest, scope /sleep/.
-       The service worker registered at the root already covers this scope. #}
+    {% comment %}
+      SleepIt installs as its own icon: separate manifest, scope /sleep/.
+      The service worker registered at the root already covers this scope.
+    {% endcomment %}
     <link rel="manifest" href="{% static 'sleepit/manifest.json' %}">
     <meta name="theme-color" content="#6D28D9">
     <meta name="mobile-web-app-capable" content="yes">
