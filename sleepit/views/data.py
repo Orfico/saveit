@@ -19,7 +19,7 @@ from .base import SleepitMixin
 # back from the query string, which works but reflects user input into a
 # Set-Cookie header for no benefit — the page only needs to know *that* the
 # download started, not which one.
-DOWNLOAD_COOKIE = 'sleepit_download'
+DOWNLOAD_COOKIE = 'download_started'
 
 
 class ExportView(SleepitMixin, View):

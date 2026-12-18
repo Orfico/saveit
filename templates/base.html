@@ -137,7 +137,7 @@
     <link rel="apple-touch-icon" href="{% static 'core/icons/icon-192-maskable.png' %}">
     {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-gray-50">
+<body class="bg-gray-50" data-loading-label="{% trans 'Please wait…' %}">
     {% if user.is_authenticated %}
     <!-- Navbar -->
     <nav class="bg-white shadow-md border-b border-gray-200">
@@ -370,6 +370,9 @@
 
     <!-- Service Worker Registration -->
     <script src="{% static 'core/js/register-sw.js' %}"></script>
+
+    <!-- Busy states for submits and downloads (shared with SleepIt) -->
+    <script src="{% static 'js/loading.js' %}" defer></script>
 
     <!-- Page-specific JS -->
     {% block extra_js %}{% endblock %}

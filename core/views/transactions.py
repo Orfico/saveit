@@ -3,6 +3,7 @@ import csv
 import io
 import logging
 
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q, Sum
@@ -210,6 +211,11 @@ class ExportTransactionsView(LoginRequiredMixin, View):
             )
         qs = qs.order_by('-date', '-created_at')
         response = HttpResponse(content_type='text/csv')
+        # Tells the page the download started: see static/js/loading.js.
+        response.set_cookie(
+            'download_started', '1', max_age=60,
+            samesite='Lax', httponly=False, secure=not settings.DEBUG,
+        )
         response['Content-Disposition'] = 'attachment; filename="transactions.csv"'
         writer = csv.writer(response)
         writer.writerow(['id', 'date', 'description', 'amount', 'category', 'notes', 'is_recurring', 'paid_by'])

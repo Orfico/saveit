@@ -75,10 +75,14 @@ class EntryPointTests(TestCase):
 
     @override_settings(SLEEPIT_ENABLED=False)
     def test_saveit_still_renders_with_the_flag_off(self):
-        """The guard is what stops a disabled app from breaking SaveIt."""
+        """The guard is what stops a disabled app from breaking SaveIt.
+
+        Asserts on the link, not on the word: "SleepIt" also appears in a
+        comment in the base template, which says nothing about the nav.
+        """
         response = self.client.get(reverse('core:dashboard'))
         self.assertEqual(response.status_code, 200)
-        self.assertNotContains(response, 'SleepIt')
+        self.assertNotContains(response, 'href="/sleep/"')
 
     def test_an_existing_saveit_user_needs_no_enabling(self):
         """Same auth table: one account, both apps, nothing to switch on."""

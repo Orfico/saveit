@@ -1725,3 +1725,21 @@ msgstr "Rianalisi…"
 #. SleepIt
 msgid "Merging…"
 msgstr "Unione…"
+
+msgid "Removing…"
+msgstr "Rimozione…"
+
+msgid "Switching…"
+msgstr "Cambio account…"
+
+msgid "Signing in…"
+msgstr "Accesso…"
+
+msgid "Creating the account…"
+msgstr "Creazione dell'account…"
+
+msgid "Sending…"
+msgstr "Invio…"
+
+msgid "Syncing…"
+msgstr "Sincronizzazione…"

@@ -1728,3 +1728,21 @@ msgstr "Réanalyse…"
 #. SleepIt
 msgid "Merging…"
 msgstr "Fusion…"
+
+msgid "Removing…"
+msgstr "Suppression…"
+
+msgid "Switching…"
+msgstr "Changement de compte…"
+
+msgid "Signing in…"
+msgstr "Connexion…"
+
+msgid "Creating the account…"
+msgstr "Création du compte…"
+
+msgid "Sending…"
+msgstr "Envoi…"
+
+msgid "Syncing…"
+msgstr "Synchronisation…"
