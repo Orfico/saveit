@@ -36,5 +36,8 @@ urlpatterns = [
     path('sw.js', service_worker, name='sw'),
 ]
 
+if settings.SLEEPIT_ENABLED:
+    urlpatterns += [path('sleep/', include('sleepit.urls'))]
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,0 +1,105 @@
+{% extends "sleepit/base.html" %}
+{% load i18n static %}
+{% block title %}SleepIt · {% trans "Analytics" %}{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-xl font-bold text-gray-900">{% trans "Analytics" %}</h1>
+  <form method="get" class="text-sm">
+    <select name="year" onchange="this.form.submit()"
+            class="rounded-lg border border-gray-300 px-2 py-1.5">
+      {% for y in available_years %}
+      <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-3">{% trans "Insomnia type" %}</h2>
+  <div class="h-52"><canvas id="chartOnset"></canvas></div>
+  <p class="text-xs text-gray-500 mt-2">
+    {% trans "Trouble falling asleep and waking in the night are different problems; the dose chart treats them as one point." %}
+  </p>
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-3">{% trans "Nights by weekday" %}</h2>
+  <div class="h-52"><canvas id="chartWeekday"></canvas></div>
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-3">{% trans "Latency from bed to intake" %}</h2>
+  <div class="h-52"><canvas id="chartLatency"></canvas></div>
+  <p class="text-xs text-gray-500 mt-2">
+    {% trans "Minutes spent awake before taking the medication. Only nights with both times recorded." %}
+  </p>
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-3">{% trans "Dose distribution" %}</h2>
+  <div class="h-52"><canvas id="chartHistogram"></canvas></div>
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-3">{% trans "Nights per month" %}</h2>
+  <div class="h-52"><canvas id="chartMonths"></canvas></div>
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-2">{% trans "Calendar" %} {{ selected_year }}</h2>
+  <div id="heatmap" class="overflow-x-auto"></div>
+  <p class="text-xs text-gray-500 mt-2">{% trans "Darker means a higher dose." %}</p>
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-3">{% trans "Causes by domain" %}</h2>
+  <div class="h-52"><canvas id="chartDomains"></canvas></div>
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-2">{% trans "Causes recorded together" %}</h2>
+  {% for pair in co_occurrence %}
+  <div class="flex items-center justify-between py-2 border-t border-gray-200 first:border-t-0 text-sm">
+    <span class="text-gray-700">{{ pair.a }} <span class="text-gray-400">+</span> {{ pair.b }}</span>
+    <span class="font-semibold text-gray-900">{{ pair.count }}</span>
+  </div>
+  {% empty %}
+  <p class="text-sm text-gray-500">{% trans "No nights with more than one cause yet." %}</p>
+  {% endfor %}
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-1">{% trans "Average dose alongside each cause" %}</h2>
+  <p class="text-xs text-gray-500 mb-3">
+    {% trans "Co-occurrence, not causation: with several causes per night these say which nights the dose was higher on, nothing more." %}
+  </p>
+  {% for row in drops_by_cause %}
+  <div class="flex items-center justify-between py-2 border-t border-gray-200 first:border-t-0 text-sm">
+    <span class="text-gray-700">{{ row.label }}</span>
+    <span class="text-gray-500">
+      {{ row.count }} {% trans "nights" %} · <span class="font-semibold text-gray-900">Ø {{ row.avg_drops }}</span>
+    </span>
+  </div>
+  {% empty %}
+  <p class="text-sm text-gray-500">{% trans "No classified nights yet." %}</p>
+  {% endfor %}
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4">
+  <h2 class="font-semibold text-gray-900 mb-2">{% trans "Strategies tried" %}</h2>
+  {% for row in strategies %}
+  <div class="flex items-center justify-between py-2 border-t border-gray-200 first:border-t-0 text-sm">
+    <span class="text-gray-700">{{ row.label }}</span>
+    <span class="font-semibold text-gray-900">{{ row.count }}</span>
+  </div>
+  {% empty %}
+  <p class="text-sm text-gray-500">{% trans "Nothing recorded yet." %}</p>
+  {% endfor %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script id="sleepitAnalytics" type="application/json">{{ chart_data|safe }}</script>
+<script src="{% static 'sleepit/js/analytics.js' %}"></script>
+{% endblock %}

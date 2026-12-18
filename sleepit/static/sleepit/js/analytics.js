@@ -1,0 +1,157 @@
+/* SleepIt detailed analytics. */
+(function () {
+  'use strict';
+
+  var raw = document.getElementById('sleepitAnalytics');
+  if (!raw || typeof Chart === 'undefined') return;
+
+  var d;
+  try { d = JSON.parse(raw.textContent); }
+  catch (e) { console.error('SleepIt analytics parse error:', e); return; }
+
+  var dark = document.documentElement.classList.contains('dark');
+  Chart.defaults.font.family = 'ui-sans-serif, system-ui, sans-serif';
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = dark ? '#c7cad1' : '#6b7280';
+  var grid = dark ? '#2f3340' : '#e5e7eb';
+
+  var PALETTE = ['#7c3aed', '#0891b2', '#ca8a04', '#be123c', '#15803d', '#475569'];
+
+  function make(id, config) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    try { new Chart(el.getContext('2d'), config); }
+    catch (e) { console.error('Chart error (' + id + '):', e); }
+  }
+
+  function bar(id, labels, values, horizontal) {
+    make(id, {
+      type: 'bar',
+      data: {
+        labels: labels,
+        datasets: [{ data: values, backgroundColor: PALETTE[0], borderRadius: 4 }]
+      },
+      options: {
+        indexAxis: horizontal ? 'y' : 'x',
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: horizontal ? grid : 'transparent' } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: horizontal ? 'transparent' : grid } }
+        }
+      }
+    });
+  }
+
+  if (d.onset && d.onset.length) {
+    make('chartOnset', {
+      type: 'doughnut',
+      data: {
+        labels: d.onset.map(function (o) { return o.label; }),
+        datasets: [{
+          data: d.onset.map(function (o) { return o.count; }),
+          backgroundColor: PALETTE
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'right', labels: { boxWidth: 12 } } }
+      }
+    });
+  }
+
+  if (d.weekday) bar('chartWeekday', d.weekday.labels, d.weekday.counts);
+
+  if (d.histogram && d.histogram.length) {
+    bar('chartHistogram',
+        d.histogram.map(function (h) { return h.drops + ' gtt'; }),
+        d.histogram.map(function (h) { return h.count; }));
+  }
+
+  if (d.period && d.period.length) {
+    bar('chartMonths',
+        d.period.map(function (p) { return p.label + ' ' + p.sub; }),
+        d.period.map(function (p) { return p.count; }));
+  }
+
+  if (d.domains && Object.keys(d.domains).length) {
+    var names = { environmental: 'Ambientale', behavioural: 'Comportamentale',
+                  psychological: 'Psicologico', physiological: 'Fisiologico' };
+    var keys = Object.keys(d.domains);
+    make('chartDomains', {
+      type: 'polarArea',
+      data: {
+        labels: keys.map(function (k) { return names[k] || k; }),
+        datasets: [{ data: keys.map(function (k) { return d.domains[k]; }), backgroundColor: PALETTE }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'right', labels: { boxWidth: 12 } } }
+      }
+    });
+  }
+
+  if (d.latency && d.latency.length) {
+    make('chartLatency', {
+      type: 'line',
+      data: {
+        labels: d.latency.map(function (p) { return p.date.slice(8, 10) + '/' + p.date.slice(5, 7); }),
+        datasets: [{
+          label: 'minuti',
+          data: d.latency.map(function (p) { return p.minutes; }),
+          borderColor: PALETTE[0],
+          backgroundColor: PALETTE[0],
+          pointRadius: 4,
+          tension: 0.25
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: grid }, title: { display: true, text: 'min' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  /* Calendar heatmap: one column per ISO week, one row per weekday. */
+  var host = document.getElementById('heatmap');
+  if (host && d.heatmap) {
+    var year = d.year;
+    var start = new Date(Date.UTC(year, 0, 1));
+    var end = new Date(Date.UTC(year, 11, 31));
+    var offset = (start.getUTCDay() + 6) % 7;   // Monday-first
+    var cell = 11, gap = 2, rows = 7;
+    var days = Math.round((end - start) / 86400000) + 1;
+    var weeks = Math.ceil((days + offset) / 7);
+    var values = Object.keys(d.heatmap).map(function (k) { return d.heatmap[k]; });
+    var max = values.length ? Math.max.apply(null, values) : 1;
+
+    var svg = ['<svg width="' + (weeks * (cell + gap) + 30) + '" height="' +
+               (rows * (cell + gap) + 18) + '" role="img" aria-label="Calendario ' + year + '">'];
+    ['L', 'M', 'M', 'G', 'V', 'S', 'D'].forEach(function (label, i) {
+      svg.push('<text x="0" y="' + (i * (cell + gap) + cell) + '" font-size="8" fill="' +
+               Chart.defaults.color + '">' + label + '</text>');
+    });
+    for (var i = 0; i < days; i++) {
+      var day = new Date(start.getTime() + i * 86400000);
+      var iso = day.toISOString().slice(0, 10);
+      var index = i + offset;
+      var x = Math.floor(index / 7) * (cell + gap) + 16;
+      var y = (index % 7) * (cell + gap);
+      var drops = d.heatmap[iso];
+      var fill = dark ? '#262a35' : '#eef0f4';
+      if (drops) {
+        var intensity = 0.3 + 0.7 * (drops / max);
+        fill = 'rgba(124, 58, 237, ' + intensity.toFixed(2) + ')';
+      }
+      svg.push('<rect x="' + x + '" y="' + y + '" width="' + cell + '" height="' + cell +
+               '" rx="2" fill="' + fill + '"><title>' + iso +
+               (drops ? ' · ' + drops + ' gocce' : '') + '</title></rect>');
+    }
+    svg.push('</svg>');
+    host.innerHTML = svg.join('');
+  }
+})();

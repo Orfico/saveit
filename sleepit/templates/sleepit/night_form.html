@@ -1,0 +1,127 @@
+{% extends "sleepit/base.html" %}
+{% load i18n %}
+
+{% block title %}SleepIt · {% if object %}{% trans "Edit night" %}{% else %}{% trans "New night" %}{% endif %}{% endblock %}
+
+{% block content %}
+<h1 class="text-xl font-bold text-gray-900 mb-4">
+  {% if object %}{% trans "Edit night of" %} {{ object.date|date:"d/m/Y" }}
+  {% else %}{% trans "Record a night" %}{% endif %}
+</h1>
+
+<form method="post" class="space-y-4">
+  {% csrf_token %}
+
+  {% if form.non_field_errors %}
+  <div class="bg-red-50 text-red-800 rounded-lg px-4 py-2.5 text-sm">{{ form.non_field_errors }}</div>
+  {% endif %}
+
+  <section class="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
+    <div>
+      <label class="block text-xs text-gray-500 mb-1" for="{{ form.date.id_for_label }}">
+        {{ form.date.label }}
+      </label>
+      {{ form.date }}
+      <p class="text-xs text-gray-500 mt-1">{{ form.date.help_text }}</p>
+      {% for e in form.date.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+    </div>
+    <div>
+      <label class="block text-xs text-gray-500 mb-1" for="{{ form.drops.id_for_label }}">
+        {{ form.drops.label }}
+      </label>
+      <div class="flex items-center gap-3">
+        <button type="button" data-step="-1" class="w-12 h-12 rounded-lg border border-gray-300 text-2xl">−</button>
+        {{ form.drops }}
+        <button type="button" data-step="1" class="w-12 h-12 rounded-lg border border-gray-300 text-2xl">+</button>
+      </div>
+      <p class="text-xs text-gray-500 mt-1">{{ form.drops.help_text }}</p>
+    </div>
+  </section>
+
+  <section class="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
+    <h2 class="font-semibold text-gray-900 text-sm">{% trans "Timings" %}</h2>
+    <div class="grid grid-cols-3 gap-2">
+      <div>
+        <label class="block text-xs text-gray-500 mb-1" for="{{ form.bedtime.id_for_label }}">{{ form.bedtime.label }}</label>
+        {{ form.bedtime }}
+      </div>
+      <div>
+        <label class="block text-xs text-gray-500 mb-1" for="{{ form.intake_time.id_for_label }}">{{ form.intake_time.label }}</label>
+        {{ form.intake_time }}
+      </div>
+      <div>
+        <label class="block text-xs text-gray-500 mb-1" for="{{ form.final_wake.id_for_label }}">{{ form.final_wake.label }}</label>
+        {{ form.final_wake }}
+      </div>
+    </div>
+    <p class="text-xs text-gray-500">
+      {% trans "Times after midnight belong to this night: 02:45 means the small hours of the morning after." %}
+    </p>
+    <div class="grid grid-cols-2 gap-2">
+      <div>
+        <label class="block text-xs text-gray-500 mb-1" for="{{ form.onset_type.id_for_label }}">{{ form.onset_type.label }}</label>
+        {{ form.onset_type }}
+      </div>
+      <div>
+        <label class="block text-xs text-gray-500 mb-1" for="{{ form.night_wakes.id_for_label }}">{{ form.night_wakes.label }}</label>
+        {{ form.night_wakes }}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-white rounded-xl border border-gray-200 p-4">
+    <h2 class="font-semibold text-gray-900 text-sm mb-2">{{ form.causes.label }}</h2>
+    <div class="flex flex-wrap gap-1.5">
+      {% for choice in form.causes %}
+      <label class="text-sm px-3 py-1.5 rounded-full bg-gray-100 cursor-pointer has-[:checked]:bg-violet-600 has-[:checked]:text-white">
+        {{ choice.tag }}<span class="ml-0.5">{{ choice.choice_label }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <h2 class="font-semibold text-gray-900 text-sm mt-4 mb-2">{{ form.strategies.label }}</h2>
+    <div class="flex flex-wrap gap-1.5">
+      {% for choice in form.strategies %}
+      <label class="text-sm px-3 py-1.5 rounded-full bg-gray-100 cursor-pointer has-[:checked]:bg-slate-700 has-[:checked]:text-white">
+        {{ choice.tag }}<span class="ml-0.5">{{ choice.choice_label }}</span>
+      </label>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="bg-white rounded-xl border border-gray-200 p-4">
+    <label class="block text-xs text-gray-500 mb-1" for="{{ form.note.id_for_label }}">{{ form.note.label }}</label>
+    {{ form.note }}
+    <p class="text-xs text-gray-500 mt-1">
+      {% trans "Leaving the causes empty lets the note be parsed automatically." %}
+    </p>
+  </section>
+
+  <div class="flex gap-2">
+    <button type="submit" class="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-lg py-3">
+      {% if object %}{% trans "Update" %}{% else %}{% trans "Save night" %}{% endif %}
+    </button>
+    <a href="{% url 'sleepit:dashboard' %}" class="px-5 py-3 rounded-lg border border-gray-300 text-gray-700">
+      {% trans "Cancel" %}
+    </a>
+  </div>
+</form>
+
+{% if object %}
+<a href="{% url 'sleepit:night_delete' object.pk %}"
+   class="block text-center text-sm text-red-600 mt-4">{% trans "Delete this night" %}</a>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var input = document.getElementById('{{ form.drops.id_for_label }}');
+  document.querySelectorAll('[data-step]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var next = (parseInt(input.value, 10) || 0) + parseInt(b.dataset.step, 10);
+      input.value = Math.max(0, Math.min(60, next));
+    });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "sleepit/base.html" %}
+{% load i18n %}
+{% block title %}SleepIt · {% trans "Delete night" %}{% endblock %}
+{% block content %}
+<div class="bg-white rounded-xl border border-gray-200 p-5">
+  <h1 class="text-lg font-bold text-gray-900 mb-2">{% trans "Delete this night?" %}</h1>
+  <p class="text-sm text-gray-600 mb-4">
+    {{ object.date|date:"D d/m/Y" }} · {{ object.drops }} {% trans "drops" %}.
+    {% trans "This cannot be undone." %}
+  </p>
+  <form method="post" class="flex gap-2">
+    {% csrf_token %}
+    <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg py-3">
+      {% trans "Delete" %}
+    </button>
+    <a href="{% url 'sleepit:night_update' object.pk %}"
+       class="px-5 py-3 rounded-lg border border-gray-300 text-gray-700">{% trans "Cancel" %}</a>
+  </form>
+</div>
+{% endblock %}

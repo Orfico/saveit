@@ -70,6 +70,66 @@ SaveIt includes a powerful loyalty cards manager that allows you to:
 | Code128 | ABC-1234567 | ✅ Default |
 | ITF | 00123456 | ✅ Even-length numbers |
 
+## 🌙 SleepIt — compartmentalised second app
+
+SleepIt is a sleep and insomnia diary that lives inside this project rather than
+in a repository of its own. It shares the deploy, the CI/CD pipeline, the
+database and `django.contrib.auth` — and nothing else. This is a modular
+monolith, not microservices: the boundary is logical, and it is machine-checked.
+
+**What stays separate**
+
+| Concern | SaveIt | SleepIt |
+|---|---|---|
+| App label | `core` | `sleepit` |
+| URL namespace | `/`, `transactions/` | `sleep/` |
+| Templates | `templates/core/` | `sleepit/templates/sleepit/` |
+| Static | `core/static/core/` | `sleepit/static/sleepit/` |
+| Base template | `templates/base.html` | `sleepit/templates/sleepit/base.html` |
+| Tables | `core_*` | `sleepit_*` |
+
+`sleepit` imports nothing from `core`, and `core` imports nothing from
+`sleepit`. Two **import-linter** contracts in `pyproject.toml` enforce it, and
+CI fails the build if either is broken — without that, a boundary erodes one
+convenient import at a time.
+
+`SLEEPIT_ENABLED` (default `True`) controls whether the URLs are mounted. The
+app itself is always in `INSTALLED_APPS` so its migrations stay in step with the
+database; turning the flag off makes it unreachable, not uninstalled.
+
+**What it records**
+
+Nights, with the dose (`0` is a valid, medication-free night), the time in bed,
+the time taken, the final wake time, the number of night-time awakenings, and
+whether the trouble was falling asleep or staying asleep. Times after midnight
+are resolved onto the following civil day, so `02:45` belongs to the night it
+was taken in, and `intake_latency_minutes` measures how long was spent awake
+before giving in.
+
+**Cause classification**
+
+Free-text notes are turned into a structured taxonomy in three layers, cheapest
+first: a deterministic alias dictionary, then RapidFuzz for typos (never
+auto-confirmed), and — offline, once — a model to *propose aliases*, which then
+land in `CauseAlias` and make the same text deterministic forever. There is no
+LLM call at runtime and no recurring cost.
+
+Every classification carries its provenance (`NightCause.source` and
+`.confirmed`), so a suggestion is never mistaken for something entered by hand,
+and fragments the dictionary cannot place queue up as a taxonomy backlog.
+
+**Import / export**
+
+CSV, UTF-8 BOM, `dd/mm/yyyy`. Import accepts the original three-column diary
+export (`data,gocce,nota`) as well as the full column set; export always writes
+every field, so it round-trips without loss.
+
+```bash
+python manage.py sleepit_seed_taxonomy
+python manage.py sleepit_import --user <username> --file diary.csv --dry-run
+python manage.py sleepit_import --user <username> --file diary.csv
+```
+
 ## 🔐 Security
 
 SaveIt implements industry-standard security practices to protect user data and prevent common web vulnerabilities:

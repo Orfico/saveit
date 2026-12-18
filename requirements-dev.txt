@@ -6,3 +6,6 @@
 
 # Linter / import sorter / formatter
 ruff==0.17.7
+
+# Architectural boundary checks (see [tool.importlinter] in pyproject.toml)
+import-linter==2.3

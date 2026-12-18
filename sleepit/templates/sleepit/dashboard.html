@@ -1,0 +1,170 @@
+{% extends "sleepit/base.html" %}
+{% load i18n static %}
+
+{% block title %}SleepIt · {% trans "Dashboard" %}{% endblock %}
+
+{% block content %}
+<h1 class="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
+  <i data-lucide="moon-star" class="w-5 h-5 text-violet-600"></i>
+  {% trans "Sleep diary" %}
+</h1>
+
+{# ── Quick entry ───────────────────────────────────────────────────────── #}
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="font-semibold text-gray-900">{% trans "Record a night" %}</h2>
+    <a href="{% url 'sleepit:night_create' %}"
+       class="text-sm text-violet-700 hover:underline flex items-center gap-1">
+      {% trans "Full form" %} <i data-lucide="arrow-right" class="w-4 h-4"></i>
+    </a>
+  </div>
+  <form method="post" action="{% url 'sleepit:night_create' %}" class="flex flex-wrap items-end gap-3">
+    {% csrf_token %}
+    <div class="flex-1 min-w-[150px]">
+      <label class="block text-xs text-gray-500 mb-1" for="{{ quick_form.date.id_for_label }}">
+        {% trans "Night of" %}
+      </label>
+      {{ quick_form.date }}
+    </div>
+    <div>
+      <label class="block text-xs text-gray-500 mb-1" for="{{ quick_form.drops.id_for_label }}">
+        {% trans "Drops" %}
+      </label>
+      {{ quick_form.drops }}
+    </div>
+    <input type="hidden" name="onset_type" value="unknown">
+    <button type="submit"
+            class="bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-lg px-5 py-2.5">
+      {% trans "Save" %}
+    </button>
+  </form>
+  <p class="text-xs text-gray-500 mt-2">
+    {% trans "Defaults to yesterday: notes are usually written the morning after." %}
+  </p>
+</section>
+
+{# ── Summary ───────────────────────────────────────────────────────────── #}
+<section class="mb-4">
+  <h2 class="font-semibold text-gray-900 mb-2">{% trans "At a glance" %}</h2>
+  {% if summary.total %}
+  <div class="grid grid-cols-2 gap-2.5">
+    <div class="rounded-xl p-3 {% if summary.current_free_streak %}bg-emerald-50{% else %}bg-white border border-gray-200{% endif %}">
+      <div class="text-2xl font-bold {% if summary.current_free_streak %}text-emerald-700{% else %}text-gray-900{% endif %}">
+        {{ summary.current_free_streak }}
+      </div>
+      <div class="text-xs text-gray-600">{% trans "Nights without, current streak" %}</div>
+      <div class="text-[11px] text-gray-500 mt-0.5">
+        {% if summary.days_since_last == 0 %}{% trans "last use: today" %}
+        {% else %}{% trans "last use" %}: {{ summary.last_date|date:"d/m/Y" }} · {{ summary.last_drops }}{% endif %}
+      </div>
+    </div>
+    <div class="rounded-xl p-3 bg-white border border-gray-200">
+      <div class="text-2xl font-bold text-gray-900">{{ summary.record_free_streak.length }}</div>
+      <div class="text-xs text-gray-600">{% trans "Record nights without" %}</div>
+      <div class="text-[11px] text-gray-500 mt-0.5">
+        {% if summary.record_free_streak.ongoing %}{% trans "ongoing" %}
+        {% else %}{{ summary.record_free_streak.start|date:"d/m/y" }} → {{ summary.record_free_streak.end|date:"d/m/y" }}{% endif %}
+      </div>
+    </div>
+    <div class="rounded-xl p-3 bg-white border border-gray-200">
+      <div class="text-2xl font-bold text-gray-900">{{ summary.last_30.count }}</div>
+      <div class="text-xs text-gray-600">{% trans "Nights of use, last 30 days" %}</div>
+      <div class="text-[11px] text-gray-500 mt-0.5">
+        {% trans "previous 30" %}: {{ summary.previous_30.count }}
+      </div>
+    </div>
+    <div class="rounded-xl p-3 bg-white border border-gray-200">
+      <div class="text-2xl font-bold text-gray-900">
+        {% if summary.median_gap is not None %}{{ summary.median_gap }}{% else %}—{% endif %}
+      </div>
+      <div class="text-xs text-gray-600">{% trans "Median nights between uses" %}</div>
+      <div class="text-[11px] text-gray-500 mt-0.5">
+        {% trans "longest run of use" %}: {{ summary.longest_run.length }}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-sm text-gray-500 bg-white border border-gray-200 rounded-xl p-4">
+    {% trans "No nights recorded yet." %}
+  </p>
+  {% endif %}
+</section>
+
+{# ── Frequency per period ──────────────────────────────────────────────── #}
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="font-semibold text-gray-900">{% trans "Nights of use per period" %}</h2>
+    <div class="flex gap-1 text-sm">
+      <a href="?period=week" class="px-2.5 py-1 rounded-lg {% if period == 'week' %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">{% trans "Weeks" %}</a>
+      <a href="?period=month" class="px-2.5 py-1 rounded-lg {% if period == 'month' %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">{% trans "Months" %}</a>
+    </div>
+  </div>
+  <div class="h-56"><canvas id="chartPeriod"></canvas></div>
+  <p class="text-xs text-gray-500 mt-2">
+    {% trans "The current period is partial. Frequency, not dosage, is where the variation is." %}
+  </p>
+</section>
+
+{# ── Drops trend ───────────────────────────────────────────────────────── #}
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="font-semibold text-gray-900">{% trans "Drops per night" %}</h2>
+    <div class="flex gap-1 text-sm">
+      <a href="?range=30" class="px-2.5 py-1 rounded-lg {% if range_days == 30 %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">30</a>
+      <a href="?range=90" class="px-2.5 py-1 rounded-lg {% if range_days == 90 %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">90</a>
+      <a href="?" class="px-2.5 py-1 rounded-lg {% if not range_days %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">{% trans "All" %}</a>
+    </div>
+  </div>
+  <div class="h-56"><canvas id="chartTrend"></canvas></div>
+  <p class="text-xs text-gray-500 mt-2">
+    {% trans "Dots are intakes; the dashed line is the moving average over the last 5." %}
+  </p>
+</section>
+
+{# ── Top causes ────────────────────────────────────────────────────────── #}
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <div class="flex items-center justify-between mb-3">
+    <h2 class="font-semibold text-gray-900">{% trans "Most frequent causes" %}</h2>
+    <a href="{% url 'sleepit:analytics' %}" class="text-sm text-violet-700 hover:underline">
+      {% trans "Details" %}
+    </a>
+  </div>
+  <div class="h-56"><canvas id="chartCauses"></canvas></div>
+</section>
+
+{# ── Recent nights ─────────────────────────────────────────────────────── #}
+<section class="bg-white rounded-xl border border-gray-200 p-4">
+  <div class="flex items-center justify-between mb-2">
+    <h2 class="font-semibold text-gray-900">{% trans "Recent nights" %}</h2>
+    <a href="{% url 'sleepit:night_list' %}" class="text-sm text-violet-700 hover:underline">
+      {% trans "All" %}
+    </a>
+  </div>
+  {% for night in recent %}
+  <a href="{% url 'sleepit:night_update' night.pk %}"
+     class="flex items-center gap-3 py-2.5 border-t border-gray-200 first:border-t-0">
+    <span class="w-11 text-center font-bold rounded-lg py-1.5 shrink-0
+                 {% if night.drops %}bg-violet-50 text-violet-700{% else %}bg-emerald-50 text-emerald-700{% endif %}">
+      {{ night.drops }}
+    </span>
+    <span class="min-w-0">
+      <span class="block text-sm text-gray-900">{{ night.date|date:"D d/m/Y" }}</span>
+      {% if night.cause_links.all %}
+      <span class="block text-xs text-gray-500 truncate">
+        {% for link in night.cause_links.all %}{{ link.cause.label }}{% if not forloop.last %} · {% endif %}{% endfor %}
+      </span>
+      {% elif night.note %}
+      <span class="block text-xs text-gray-500 truncate">{{ night.note|truncatechars:60 }}</span>
+      {% endif %}
+    </span>
+  </a>
+  {% empty %}
+  <p class="text-sm text-gray-500 py-2">{% trans "Nothing here yet." %}</p>
+  {% endfor %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script id="sleepitData" type="application/json">{{ chart_data|safe }}</script>
+<script src="{% static 'sleepit/js/charts.js' %}"></script>
+{% endblock %}
