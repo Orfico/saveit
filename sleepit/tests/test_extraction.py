@@ -119,6 +119,85 @@ class OnsetDetectionTests(TestCase):
     def test_no_markers(self):
         self.assertEqual(extraction.detect_onset_type('Vacanza'), SleepNight.UNKNOWN)
 
+    def test_a_remark_about_another_night_is_ignored(self):
+        """04/12: "Notte precedente risveglio prima delle 5" is last night,
+        not this one — it must not turn an initial insomnia into a mixed one."""
+        note = ('Verso le 23:00 a letto, 23:50 ancora sveglio. Notte precedente '
+                'risveglio prima delle 5. Assunto sonirem intorno a mezzanotte.')
+        self.assertEqual(extraction.detect_onset_type(note), SleepNight.INITIAL)
+
+    def test_the_cause_is_still_read_from_that_remark(self):
+        """Last night's early waking says nothing about tonight's type, but it
+        is why tonight was hard: the cause stays, only the type is excluded."""
+        note = 'Notte precedente risveglio prima delle 5, stanco tutto il giorno.'
+        self.assertEqual(extraction.detect_onset_type(note), SleepNight.UNKNOWN)
+
+    def test_night_wakes_ignores_another_night_too(self):
+        note = 'A letto alle 23. Notte precedente risveglio prima delle 5.'
+        self.assertIsNone(extraction.count_night_wakes(note))
+
+
+class PreviousNightTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user('luka', password='x')
+        taxonomy.seed()
+
+    def test_phrase_is_recognised(self):
+        self.assertTrue(extraction.refers_to_previous_night(
+            'Vacanza: come la notte precedente'))
+        self.assertFalse(extraction.refers_to_previous_night('Vacanza: caldo'))
+
+    def test_the_type_is_carried_over_from_the_night_before(self):
+        """28/11 says only "come la notte precedente"."""
+        SleepNight.objects.create(
+            user=self.user, date=date(2026, 11, 27), drops=16,
+            onset_type=SleepNight.INITIAL, note='Vacanza: cambio di ambiente')
+        night = SleepNight.objects.create(
+            user=self.user, date=date(2026, 11, 28), drops=16,
+            note='Vacanza: come la notte precedente')
+
+        extraction.apply_to_night(night)
+        night.refresh_from_db()
+        self.assertEqual(night.onset_type, SleepNight.INITIAL)
+
+    def test_nothing_is_carried_over_across_a_gap(self):
+        """Two nights apart is not "the previous night"."""
+        SleepNight.objects.create(
+            user=self.user, date=date(2026, 11, 25), drops=16,
+            onset_type=SleepNight.INITIAL)
+        night = SleepNight.objects.create(
+            user=self.user, date=date(2026, 11, 28), drops=16,
+            note='Come la notte precedente')
+
+        extraction.apply_to_night(night)
+        night.refresh_from_db()
+        self.assertEqual(night.onset_type, SleepNight.UNKNOWN)
+
+    def test_nothing_is_carried_over_when_the_night_before_is_unknown(self):
+        SleepNight.objects.create(
+            user=self.user, date=date(2026, 11, 27), drops=16, note='Vacanza')
+        night = SleepNight.objects.create(
+            user=self.user, date=date(2026, 11, 28), drops=16,
+            note='Vacanza: come la notte precedente')
+
+        extraction.apply_to_night(night)
+        night.refresh_from_db()
+        self.assertEqual(night.onset_type, SleepNight.UNKNOWN)
+
+    def test_a_type_entered_by_hand_wins(self):
+        SleepNight.objects.create(
+            user=self.user, date=date(2026, 11, 27), drops=16,
+            onset_type=SleepNight.INITIAL)
+        night = SleepNight.objects.create(
+            user=self.user, date=date(2026, 11, 28), drops=16,
+            onset_type=SleepNight.MAINTENANCE,
+            note='Vacanza: come la notte precedente')
+
+        extraction.apply_to_night(night)
+        night.refresh_from_db()
+        self.assertEqual(night.onset_type, SleepNight.MAINTENANCE)
+
 
 class CauseMatchingTests(TestCase):
     @classmethod

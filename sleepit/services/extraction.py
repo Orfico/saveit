@@ -54,6 +54,14 @@ INITIAL_MARKERS = (
 MAINTENANCE_MARKERS = (
     'risveglio', 'svegliato', 'mi sono svegliato', 'risvegli',
 )
+# Sentences about a different night. "Notte precedente risveglio prima delle 5"
+# says nothing about tonight, but it does bear on it (sleep debt), so these are
+# removed only before reading the insomnia type — never before matching causes.
+OTHER_NIGHT_RE = re.compile(
+    r'[^.;]*\b(?:notte precedente|notte prima|ieri notte|la sera prima)\b[^.;]*[.;]?')
+# "Vacanza: come la notte precedente" carries the whole night over instead.
+SAME_AS_PREVIOUS_RE = re.compile(
+    r'\bcome (?:la notte|quella) precedente\b|\bcome ieri\b|\bidem\b')
 INTAKE_MARKERS = ('sonirem', 'assunzione', 'assunto', 'assunti', 'gocce')
 BEDTIME_MARKERS = ('a letto', 'coricato', 'addormentarmi', 'andato a dormire')
 # Word-bounded: "svegliato" contains "sveglia", and a mid-night awakening
@@ -195,8 +203,13 @@ def assign_times(text):
     return result
 
 
+def refers_to_previous_night(text):
+    """True when the note just says the night went like the one before."""
+    return bool(SAME_AS_PREVIOUS_RE.search(normalize(text)))
+
+
 def detect_onset_type(text):
-    norm = normalize(text)
+    norm = OTHER_NIGHT_RE.sub(' ', normalize(text))
     initial = any(m in norm for m in INITIAL_MARKERS)
     maintenance = any(m in norm for m in MAINTENANCE_MARKERS)
     if initial and maintenance:
@@ -209,7 +222,7 @@ def detect_onset_type(text):
 
 
 def count_night_wakes(text):
-    norm = normalize(text)
+    norm = OTHER_NIGHT_RE.sub(' ', normalize(text))
     hits = len(re.findall(r'risveglio|svegliato|risvegliato', norm))
     return hits or None
 
@@ -348,6 +361,16 @@ def apply_to_night(night, text=None, confirm=False):
             setattr(night, attr, getattr(result, attr))
     if night.onset_type == SleepNight.UNKNOWN:
         night.onset_type = result.onset_type
+    if night.onset_type == SleepNight.UNKNOWN and refers_to_previous_night(text):
+        previous = (
+            SleepNight.objects
+            .filter(user=night.user, date__lt=night.date)
+            .exclude(onset_type=SleepNight.UNKNOWN)
+            .order_by('-date')
+            .first()
+        )
+        if previous and (night.date - previous.date).days == 1:
+            night.onset_type = previous.onset_type
     night.save()
 
     for cause, source, confidence in result.causes:
