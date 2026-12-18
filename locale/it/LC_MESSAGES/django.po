@@ -580,8 +580,11 @@ msgid "These are master templates - copies are generated monthly"
 msgstr ""
 "Questi sono modelli principali - le copie vengono generate mensilmente"
 
-msgid "These are master templates - copies are generated at the configured interval"
-msgstr "Questi sono modelli principali - le copie vengono generate all'intervallo configurato"
+msgid ""
+"These are master templates - copies are generated at the configured interval"
+msgstr ""
+"Questi sono modelli principali - le copie vengono generate all'intervallo "
+"configurato"
 
 msgid "Updating a template can update all future copies"
 msgstr "L'aggiornamento di un modello può aggiornare tutte le copie future"
@@ -836,8 +839,12 @@ msgstr "Impostazioni"
 msgid "Family Members"
 msgstr "Membri della famiglia"
 
-msgid "Add individual users to your family account so they can switch between their personal and family views."
-msgstr "Aggiungi utenti individuali al tuo account familiare per permettere loro di passare tra la vista personale e quella familiare."
+msgid ""
+"Add individual users to your family account so they can switch between their"
+" personal and family views."
+msgstr ""
+"Aggiungi utenti individuali al tuo account familiare per permettere loro di "
+"passare tra la vista personale e quella familiare."
 
 msgid "Add Member"
 msgstr "Aggiungi membro"
@@ -872,8 +879,12 @@ msgstr "Familiare"
 msgid "Individual"
 msgstr "Individuale"
 
-msgid "Viewing as <strong>%(current)s</strong> — originally signed in as <strong>%(original)s</strong>"
-msgstr "Stai visualizzando come <strong>%(current)s</strong> — accesso originale come <strong>%(original)s</strong>"
+msgid ""
+"Viewing as <strong>%(current)s</strong> — originally signed in as "
+"<strong>%(original)s</strong>"
+msgstr ""
+"Stai visualizzando come <strong>%(current)s</strong> — accesso originale "
+"come <strong>%(original)s</strong>"
 
 msgid "Switch back"
 msgstr "Torna all'account"
@@ -980,8 +991,12 @@ msgstr "Crea transazione"
 msgid "Sync Family Transactions"
 msgstr "Sincronizza transazioni familiari"
 
-msgid "Transactions will be imported with amounts halved. Already imported transactions are skipped."
-msgstr "Le transazioni verranno importate con gli importi dimezzati. Le transazioni già importate vengono ignorate."
+msgid ""
+"Transactions will be imported with amounts halved. Already imported "
+"transactions are skipped."
+msgstr ""
+"Le transazioni verranno importate con gli importi dimezzati. Le transazioni "
+"già importate vengono ignorate."
 
 msgid "From"
 msgstr "Da"
@@ -992,8 +1007,12 @@ msgstr "A"
 msgid "Activate Family Mode"
 msgstr "Attiva modalità famiglia"
 
-msgid "Convert this account into a family account to share expenses with your household members."
-msgstr "Converti questo account in un account familiare per condividere le spese con i membri della tua famiglia."
+msgid ""
+"Convert this account into a family account to share expenses with your "
+"household members."
+msgstr ""
+"Converti questo account in un account familiare per condividere le spese con"
+" i membri della tua famiglia."
 
 msgid "Member 1 name"
 msgstr "Nome membro 1"
@@ -1032,7 +1051,8 @@ msgid "This account is already a family account."
 msgstr "Questo account è già un account familiare."
 
 msgid "Enter both member names to activate family mode."
-msgstr "Inserisci i nomi di entrambi i membri per attivare la modalità famiglia."
+msgstr ""
+"Inserisci i nomi di entrambi i membri per attivare la modalità famiglia."
 
 msgid "Family mode activated. You can now add individual members."
 msgstr "Modalità famiglia attivata. Ora puoi aggiungere i membri individuali."
@@ -1055,14 +1075,18 @@ msgstr "Formato data non valido."
 msgid "The start date must not be after the end date."
 msgstr "La data di inizio non può essere successiva alla data di fine."
 
-msgid "%(created)s of %(total)s transactions imported from the family account."
-msgstr "%(created)s di %(total)s transazioni importate dall'account familiare."
+msgid ""
+"%(created)s of %(total)s transactions imported from the family account."
+msgstr ""
+"%(created)s di %(total)s transazioni importate dall'account familiare."
 
 msgid "Amount (always positive)"
 msgstr "Importo (sempre positivo)"
 
 msgid "You must select an existing category or enter a new category name."
-msgstr "Devi selezionare una categoria esistente o inserire un nuovo nome di categoria."
+msgstr ""
+"Devi selezionare una categoria esistente o inserire un nuovo nome di "
+"categoria."
 
 msgid "Password"
 msgstr "Password"
@@ -1075,3 +1099,601 @@ msgstr "Cerca carte..."
 
 msgid "No cards match your search."
 msgstr "Nessuna carta corrisponde alla ricerca."
+
+#. SleepIt
+msgid "Insomnia type"
+msgstr "Tipo di insonnia"
+
+#. SleepIt
+msgid ""
+"Trouble falling asleep and waking in the night are different problems; the "
+"dose chart treats them as one point."
+msgstr ""
+"Difficoltà di addormentamento e risvegli notturni sono problemi diversi; il "
+"grafico delle gocce li tratta come un unico punto."
+
+#. SleepIt
+msgid "Nights by weekday"
+msgstr "Notti per giorno della settimana"
+
+#. SleepIt
+msgid "Latency from bed to intake"
+msgstr "Latenza dal letto all'assunzione"
+
+#. SleepIt
+msgid ""
+"Minutes spent awake before taking the medication. Only nights with both "
+"times recorded."
+msgstr ""
+"Minuti passati svegli prima di assumere il farmaco. Solo le notti con "
+"entrambi gli orari registrati."
+
+#. SleepIt
+msgid "Dose distribution"
+msgstr "Distribuzione dei dosaggi"
+
+#. SleepIt
+msgid "Nights per month"
+msgstr "Notti per mese"
+
+#. SleepIt
+msgid "Calendar"
+msgstr "Calendario"
+
+#. SleepIt
+msgid "Darker means a higher dose."
+msgstr "Più scuro significa dosaggio più alto."
+
+#. SleepIt
+msgid "Causes by domain"
+msgstr "Cause per dominio"
+
+#. SleepIt
+msgid "Causes recorded together"
+msgstr "Cause registrate insieme"
+
+#. SleepIt
+msgid "No nights with more than one cause yet."
+msgstr "Ancora nessuna notte con più di una causa."
+
+#. SleepIt
+msgid "Average dose alongside each cause"
+msgstr "Dose media in presenza di ciascuna causa"
+
+#. SleepIt
+msgid ""
+"Co-occurrence, not causation: with several causes per night these say which "
+"nights the dose was higher on, nothing more."
+msgstr ""
+"Co-occorrenza, non causa: con più cause per notte questi numeri dicono in "
+"quali notti il dosaggio è stato più alto, nulla di più."
+
+#. SleepIt
+msgid "nights"
+msgstr "notti"
+
+#. SleepIt
+msgid "No classified nights yet."
+msgstr "Ancora nessuna notte classificata."
+
+#. SleepIt
+msgid "Strategies tried"
+msgstr "Strategie tentate"
+
+#. SleepIt
+msgid "Nothing recorded yet."
+msgstr "Ancora niente di registrato."
+
+#. SleepIt
+msgid "History"
+msgstr "Storico"
+
+#. SleepIt
+msgid "Causes"
+msgstr "Cause"
+
+#. SleepIt
+msgid "Data"
+msgstr "Dati"
+
+#. SleepIt
+msgid "Theme"
+msgstr "Tema"
+
+#. SleepIt
+msgid "sleep and insomnia diary"
+msgstr "diario del sonno e dell'insonnia"
+
+#. SleepIt
+msgid "Cause taxonomy"
+msgstr "Tassonomia delle cause"
+
+#. SleepIt
+msgid "Suggestions awaiting confirmation"
+msgstr "Suggerimenti da confermare"
+
+#. SleepIt
+msgid ""
+"Matched from a note rather than entered by hand. Confirming keeps them in "
+"the analytics."
+msgstr ""
+"Dedotti da una nota invece che inseriti a mano. Confermandoli restano nelle "
+"analitiche."
+
+#. SleepIt
+msgid "system"
+msgstr "di sistema"
+
+#. SleepIt
+msgid "Add a category"
+msgstr "Aggiungi una categoria"
+
+#. SleepIt
+msgid "Add an alias"
+msgstr "Aggiungi un alias"
+
+#. SleepIt
+msgid "A text pattern that should map onto a category from now on."
+msgstr ""
+"Un'espressione di testo che d'ora in poi deve ricondurre a una categoria."
+
+#. SleepIt
+msgid "Merge categories"
+msgstr "Unisci categorie"
+
+#. SleepIt
+msgid "Moves every night and alias onto the target, then removes the source."
+msgstr ""
+"Sposta tutte le notti e gli alias sulla categoria di destinazione, poi "
+"elimina quella di origine."
+
+#. SleepIt
+msgid "Source (removed)"
+msgstr "Origine (eliminata)"
+
+#. SleepIt
+msgid "Target (kept)"
+msgstr "Destinazione (mantenuta)"
+
+#. SleepIt
+msgid "Merge"
+msgstr "Unisci"
+
+#. SleepIt
+msgid "Unrecognised fragments"
+msgstr "Frammenti non riconosciuti"
+
+#. SleepIt
+msgid "Your taxonomy backlog."
+msgstr "Il tuo arretrato di tassonomia."
+
+#. SleepIt
+msgid "Dismiss"
+msgstr "Scarta"
+
+#. SleepIt
+msgid "Nothing pending."
+msgstr "Niente in sospeso."
+
+#. SleepIt
+msgid "Re-parse every note with the current dictionary"
+msgstr "Rianalizza tutte le note con il dizionario attuale"
+
+#. SleepIt
+msgid "Sleep diary"
+msgstr "Diario del sonno"
+
+#. SleepIt
+msgid "Record a night"
+msgstr "Registra una notte"
+
+#. SleepIt
+msgid "Full form"
+msgstr "Modulo completo"
+
+#. SleepIt
+msgid "Night of"
+msgstr "Notte del"
+
+#. SleepIt
+msgid "Drops"
+msgstr "Gocce"
+
+#. SleepIt
+msgid "Defaults to yesterday: notes are usually written the morning after."
+msgstr ""
+"Per impostazione predefinita ieri: le note si scrivono di solito la mattina "
+"dopo."
+
+#. SleepIt
+msgid "At a glance"
+msgstr "In sintesi"
+
+#. SleepIt
+msgid "Nights without, current streak"
+msgstr "Notti senza, serie attuale"
+
+#. SleepIt
+msgid "last use: today"
+msgstr "ultimo uso: oggi"
+
+#. SleepIt
+msgid "last use"
+msgstr "ultimo uso"
+
+#. SleepIt
+msgid "Record nights without"
+msgstr "Record di notti senza"
+
+#. SleepIt
+msgid "ongoing"
+msgstr "in corso"
+
+#. SleepIt
+msgid "Nights of use, last 30 days"
+msgstr "Notti d'uso, ultimi 30 giorni"
+
+#. SleepIt
+msgid "previous 30"
+msgstr "30 precedenti"
+
+#. SleepIt
+msgid "Median nights between uses"
+msgstr "Notti mediane tra un uso e l'altro"
+
+#. SleepIt
+msgid "longest run of use"
+msgstr "uso continuativo più lungo"
+
+#. SleepIt
+msgid "No nights recorded yet."
+msgstr "Ancora nessuna notte registrata."
+
+#. SleepIt
+msgid "Nights of use per period"
+msgstr "Notti d'uso per periodo"
+
+#. SleepIt
+msgid "Weeks"
+msgstr "Settimane"
+
+#. SleepIt
+msgid "Months"
+msgstr "Mesi"
+
+#. SleepIt
+msgid ""
+"The current period is partial. Frequency, not dosage, is where the variation"
+" is."
+msgstr ""
+"Il periodo in corso è parziale. La variazione sta nella frequenza, non nel "
+"dosaggio."
+
+#. SleepIt
+msgid "Drops per night"
+msgstr "Gocce per notte"
+
+#. SleepIt
+msgid "All"
+msgstr "Tutto"
+
+#. SleepIt
+msgid ""
+"Dots are intakes; the dashed line is the moving average over the last 5."
+msgstr ""
+"I punti sono le assunzioni; la linea tratteggiata è la media mobile sulle "
+"ultime 5."
+
+#. SleepIt
+msgid "Most frequent causes"
+msgstr "Cause più frequenti"
+
+#. SleepIt
+msgid "Details"
+msgstr "Dettagli"
+
+#. SleepIt
+msgid "Recent nights"
+msgstr "Notti recenti"
+
+#. SleepIt
+msgid "Nothing here yet."
+msgstr "Ancora niente qui."
+
+#. SleepIt
+msgid "Data and backup"
+msgstr "Dati e backup"
+
+#. SleepIt
+msgid "nights recorded."
+msgstr "notti registrate."
+
+#. SleepIt
+msgid "The export carries every field, so it round-trips without loss."
+msgstr ""
+"L'esportazione contiene tutti i campi, quindi si reimporta senza perdite."
+
+#. SleepIt
+msgid "Download CSV"
+msgstr "Scarica CSV"
+
+#. SleepIt
+msgid ""
+"Accepts the old three-column diary export as well as the full column set."
+msgstr ""
+"Accetta sia il vecchio export del diario a tre colonne sia il set completo "
+"di colonne."
+
+#. SleepIt
+msgid "Save settings"
+msgstr "Salva impostazioni"
+
+#. SleepIt
+msgid "Delete night"
+msgstr "Elimina notte"
+
+#. SleepIt
+msgid "Delete this night?"
+msgstr "Eliminare questa notte?"
+
+#. SleepIt
+msgid "drops"
+msgstr "gocce"
+
+#. SleepIt
+msgid "This cannot be undone."
+msgstr "L'operazione non è reversibile."
+
+#. SleepIt
+msgid "Edit night"
+msgstr "Modifica notte"
+
+#. SleepIt
+msgid "New night"
+msgstr "Nuova notte"
+
+#. SleepIt
+msgid "Edit night of"
+msgstr "Modifica la notte del"
+
+#. SleepIt
+msgid "Timings"
+msgstr "Orari"
+
+#. SleepIt
+msgid ""
+"Times after midnight belong to this night: 02:45 means the small hours of "
+"the morning after."
+msgstr ""
+"Gli orari dopo la mezzanotte appartengono a questa notte: 02:45 sono le ore "
+"piccole della mattina dopo."
+
+#. SleepIt
+msgid "Leaving the causes empty lets the note be parsed automatically."
+msgstr "Lasciando le cause vuote, la nota viene analizzata automaticamente."
+
+#. SleepIt
+msgid "Save night"
+msgstr "Salva notte"
+
+#. SleepIt
+msgid "Delete this night"
+msgstr "Elimina questa notte"
+
+#. SleepIt
+msgid "Night"
+msgstr "Notte"
+
+#. SleepIt
+msgid "in bed"
+msgstr "a letto"
+
+#. SleepIt
+msgid "taken"
+msgstr "assunto"
+
+#. SleepIt
+msgid "up"
+msgstr "sveglio"
+
+#. SleepIt
+msgid "No nights recorded."
+msgstr "Nessuna notte registrata."
+
+#. SleepIt
+msgid "Newer"
+msgstr "Più recenti"
+
+#. SleepIt
+msgid "Older"
+msgstr "Più vecchie"
+
+#. SleepIt
+msgid "CSV file"
+msgstr "File CSV"
+
+#. SleepIt
+msgid "Replace all existing nights"
+msgstr "Sostituisci tutte le notti esistenti"
+
+#. SleepIt
+msgid "Leave off to merge: nights with the same date are updated."
+msgstr ""
+"Lascia disattivato per unire: le notti con la stessa data vengono "
+"aggiornate."
+
+#. SleepIt
+msgid "A night is already recorded for this date."
+msgstr "Per questa data è già registrata una notte."
+
+#. SleepIt
+msgid "File too large (max 2 MB)."
+msgstr "File troppo grande (massimo 2 MB)."
+
+#. SleepIt
+msgid "The file is not valid UTF-8 text."
+msgstr "Il file non è testo UTF-8 valido."
+
+#. SleepIt
+msgid "End of acute phase"
+msgstr "Fine della fase acuta"
+
+#. SleepIt
+msgid "Default drops"
+msgstr "Gocce predefinite"
+
+#. SleepIt
+msgid "Environmental"
+msgstr "Ambientale"
+
+#. SleepIt
+msgid "Behavioural"
+msgstr "Comportamentale"
+
+#. SleepIt
+msgid "Psychological"
+msgstr "Psicologico"
+
+#. SleepIt
+msgid "Physiological"
+msgstr "Fisiologico"
+
+#. SleepIt
+msgid "Exact"
+msgstr "Esatto"
+
+#. SleepIt
+msgid "Substring"
+msgstr "Sottostringa"
+
+#. SleepIt
+msgid "Regular expression"
+msgstr "Espressione regolare"
+
+#. SleepIt
+msgid "Trouble falling asleep"
+msgstr "Difficoltà di addormentamento"
+
+#. SleepIt
+msgid "Night-time awakening"
+msgstr "Risveglio notturno"
+
+#. SleepIt
+msgid "Both"
+msgstr "Entrambi"
+
+#. SleepIt
+msgid "Not specified"
+msgstr "Non specificato"
+
+#. SleepIt
+msgid "In bed at"
+msgstr "A letto alle"
+
+#. SleepIt
+msgid "Taken at"
+msgstr "Assunto alle"
+
+#. SleepIt
+msgid "Woke up at"
+msgstr "Sveglia alle"
+
+#. SleepIt
+msgid "Night-time awakenings"
+msgstr "Risvegli notturni"
+
+#. SleepIt
+msgid "Note"
+msgstr "Nota"
+
+#. SleepIt
+msgid "Entered by hand"
+msgstr "Inserito a mano"
+
+#. SleepIt
+msgid "Matched by dictionary"
+msgstr "Riconosciuto dal dizionario"
+
+#. SleepIt
+msgid "Matched approximately"
+msgstr "Riconosciuto approssimativamente"
+
+#. SleepIt
+msgid "Suggested by model"
+msgstr "Suggerito dal modello"
+
+#. SleepIt
+msgid "From import"
+msgstr "Da importazione"
+
+#. SleepIt
+msgid "Category added."
+msgstr "Categoria aggiunta."
+
+#. SleepIt
+msgid "Could not add the category."
+msgstr "Non è stato possibile aggiungere la categoria."
+
+#. SleepIt
+msgid "Alias added."
+msgstr "Alias aggiunto."
+
+#. SleepIt
+msgid "Could not add the alias."
+msgstr "Non è stato possibile aggiungere l'alias."
+
+#. SleepIt
+msgid "Fragment dismissed."
+msgstr "Frammento scartato."
+
+#. SleepIt
+msgid "Pick two different categories."
+msgstr "Scegli due categorie diverse."
+
+#. SleepIt
+msgid "System categories cannot be merged away."
+msgstr "Le categorie di sistema non possono essere eliminate con un'unione."
+
+#. SleepIt
+msgid "“%(source)s” merged into “%(target)s” (%(n)d nights moved)."
+msgstr "“%(source)s” unita a “%(target)s” (%(n)d notti spostate)."
+
+#. SleepIt
+msgid "Suggestion removed."
+msgstr "Suggerimento rimosso."
+
+#. SleepIt
+msgid "Suggestion confirmed."
+msgstr "Suggerimento confermato."
+
+#. SleepIt
+msgid "No valid rows found in the file."
+msgstr "Nessuna riga valida trovata nel file."
+
+#. SleepIt
+msgid "Settings saved."
+msgstr "Impostazioni salvate."
+
+#. SleepIt
+msgid "Check the values and try again."
+msgstr "Controlla i valori e riprova."
+
+#. SleepIt
+msgid "%(n)d notes re-parsed."
+msgstr "%(n)d note rianalizzate."
+
+#. SleepIt
+msgid ""
+"%(created)d nights added, %(updated)d updated, %(classified)d causes "
+"assigned."
+msgstr ""
+"%(created)d notti aggiunte, %(updated)d aggiornate, %(classified)d cause "
+"assegnate."
+
+#. SleepIt
+msgid "Night saved."
+msgstr "Notte salvata."
+
+#. SleepIt
+msgid "Night deleted."
+msgstr "Notte eliminata."
