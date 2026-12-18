@@ -117,6 +117,8 @@
   if (tt) tt.addEventListener('click', function () {
     var dark = document.documentElement.classList.toggle('dark');
     try { localStorage.setItem('sleepit-theme', dark ? 'dark' : 'light'); } catch (e) {}
+    // A canvas keeps the colours it was painted with; the CSS alone is not enough.
+    if (window.SleepItCharts) window.SleepItCharts.retheme();
   });
 </script>
 {% block extra_js %}{% endblock %}

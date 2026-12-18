@@ -89,3 +89,51 @@ class SetupTests(TestCase):
         sources = {p.name: p.read_text(encoding='utf-8') for p in JS.glob('*.js')}
         setters = sum(s.count('Chart.defaults.font.family') for s in sources.values())
         self.assertEqual(setters, 1)
+
+
+class DarkThemeTests(TestCase):
+    """Chart.js defaults are built for a white page and leak into dark mode."""
+
+    def setUp(self):
+        self.base = (JS / 'chart-base.js').read_text(encoding='utf-8')
+
+    def test_the_radial_tick_backdrop_is_turned_off(self):
+        """Chart.js paints a white box behind each radial tick label, which on
+        a dark card is a stack of grey rectangles with unreadable numbers."""
+        self.assertIn('showLabelBackdrop: false', self.base)
+        self.assertIn("backdropColor: 'transparent'", self.base)
+
+    def test_arc_separators_follow_the_card(self):
+        """Slices are separated with white by default: a bright outline on dark."""
+        self.assertIn('surface', self.base)
+        self.assertIn('Chart.defaults.elements.arc.borderColor', self.base)
+
+    def test_the_default_grid_colour_is_themed(self):
+        """Catches any scale not coloured by hand."""
+        self.assertIn('Chart.defaults.borderColor', self.base)
+
+    def test_the_polar_chart_uses_the_themed_radial_scale(self):
+        analytics = (JS / 'analytics.js').read_text(encoding='utf-8')
+        self.assertIn('base.radialScale()', analytics)
+
+
+class ThemeToggleTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user('luka', password='pw')
+
+    def setUp(self):
+        self.client.login(username='luka', password='pw')
+
+    def test_the_toggle_repaints_the_charts(self):
+        """A canvas keeps the colours it was painted with; CSS cannot reach it."""
+        response = self.client.get(reverse('sleepit:analytics'))
+        self.assertContains(response, 'SleepItCharts.retheme()')
+
+    def test_retheme_covers_scales_and_arcs(self):
+        base = (JS / 'chart-base.js').read_text(encoding='utf-8')
+        block = base[base.index('function retheme'):]
+        for needle in ['grid.color', 'angleLines.color', 'ticks.color',
+                       'ARC_TYPES', 'chart.update']:
+            with self.subTest(needle=needle):
+                self.assertIn(needle, block)
