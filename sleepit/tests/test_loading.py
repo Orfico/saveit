@@ -9,8 +9,7 @@ from django.urls import reverse
 
 from sleepit.models import SleepNight
 
-SCRIPT = (Path(settings.BASE_DIR) / 'sleepit' / 'static' / 'sleepit'
-          / 'js' / 'loading.js')
+SCRIPT = Path(settings.BASE_DIR) / 'static' / 'js' / 'loading.js'
 
 
 class DownloadMarkerTests(TestCase):
@@ -26,16 +25,16 @@ class DownloadMarkerTests(TestCase):
 
     def test_the_response_leaves_a_marker(self):
         response = self.client.get(reverse('sleepit:export'))
-        self.assertEqual(response.cookies['sleepit_download'].value, '1')
+        self.assertEqual(response.cookies['download_started'].value, '1')
 
     def test_the_marker_is_short_lived(self):
         response = self.client.get(reverse('sleepit:export'))
-        self.assertEqual(response.cookies['sleepit_download']['max-age'], 60)
+        self.assertEqual(response.cookies['download_started']['max-age'], 60)
 
     def test_the_marker_is_readable_by_the_page(self):
         """The polling that stops the spinner runs in JavaScript."""
         response = self.client.get(reverse('sleepit:export'))
-        self.assertFalse(response.cookies['sleepit_download']['httponly'])
+        self.assertFalse(response.cookies['download_started']['httponly'])
 
     def test_the_marker_carries_no_request_data(self):
         """CodeQL flagged the earlier version for reflecting a query parameter.
@@ -45,7 +44,7 @@ class DownloadMarkerTests(TestCase):
         """
         response = self.client.get(reverse('sleepit:export'),
                                    {'t': 'abc123', 'x': '<script>'})
-        self.assertEqual(response.cookies['sleepit_download'].value, '1')
+        self.assertEqual(response.cookies['download_started'].value, '1')
 
     def test_the_file_is_served(self):
         response = self.client.get(reverse('sleepit:export'))
@@ -69,7 +68,7 @@ class MarkupTests(TestCase):
                            ('night_update', [self.night.pk])]:
             with self.subTest(name=name):
                 response = self.client.get(reverse(f'sleepit:{name}', args=args))
-                self.assertContains(response, 'sleepit/js/loading.js')
+                self.assertContains(response, 'js/loading.js')
 
     def test_a_default_label_is_available_to_the_script(self):
         response = self.client.get(reverse('sleepit:dashboard'))

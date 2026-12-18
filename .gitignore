@@ -43,8 +43,8 @@ desktop.ini
 # */migrations/*.py
 # !*/migrations/__init__.py
 
-# Static files (se usi collectstatic)
-/static/
+# Collectstatic output. STATIC_ROOT is 'staticfiles'; '/static/' is a source
+# directory (shared assets, see STATICFILES_DIRS) and must stay tracked.
 /staticfiles/
 
 # Media files
