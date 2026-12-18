@@ -14,6 +14,31 @@ from sleepit.services import taxonomy
 SAMPLE = 'data,gocce,nota\n11/05/2026,16,Stress nuovo lavoro\n16/08/2026,16,Umidità\n'
 
 
+class TaxonomyMigrationTests(TestCase):
+    """The data migration has already run by the time any test starts."""
+
+    def test_the_taxonomy_ships_with_the_migrations(self):
+        self.assertTrue(SleepCause.objects.filter(key='caldo', user=None).exists())
+        self.assertTrue(CauseAlias.objects.filter(pattern='afa', user=None).exists())
+        self.assertTrue(
+            SleepStrategy.objects.filter(key='meditazione_guidata', user=None).exists())
+
+    def test_domain_constants_match_the_model(self):
+        """taxonomy.py spells the domains out so it stays migration-safe."""
+        declared = {taxonomy.E, taxonomy.B, taxonomy.P, taxonomy.F}
+        self.assertEqual(declared, {key for key, _label in SleepCause.DOMAINS})
+
+    def test_every_declared_cause_uses_a_real_domain(self):
+        valid = {key for key, _label in SleepCause.DOMAINS}
+        for key, _label, domain, _aliases in taxonomy.CAUSES:
+            with self.subTest(key=key):
+                self.assertIn(domain, valid)
+
+    def test_cause_keys_are_unique(self):
+        keys = [key for key, _l, _d, _a in taxonomy.CAUSES]
+        self.assertEqual(len(keys), len(set(keys)))
+
+
 class SeedTaxonomyCommandTests(TestCase):
     def test_seeding_creates_the_shared_taxonomy(self):
         out = StringIO()

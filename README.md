@@ -125,10 +125,27 @@ export (`data,gocce,nota`) as well as the full column set; export always writes
 every field, so it round-trips without loss.
 
 ```bash
-python manage.py sleepit_seed_taxonomy
 python manage.py sleepit_import --user <username> --file diary.csv --dry-run
 python manage.py sleepit_import --user <username> --file diary.csv
 ```
+
+The shared taxonomy loads itself through a data migration, so `migrate` is all
+production needs — Render's free tier has no shell to run a command in.
+`python manage.py sleepit_seed_taxonomy` stays available for re-seeding locally
+after the definitions change; it is idempotent.
+
+**Accounts** — SleepIt uses the same `django.contrib.auth` user as SaveIt.
+There are no separate credentials and nothing to switch on per user: an
+existing SaveIt account reaches `/sleep/` straight away and its `SleepProfile`
+is created on first visit. SaveIt's navigation links through, guarded by
+`SLEEPIT_ENABLED` so turning the flag off cannot break SaveIt with a
+`NoReverseMatch`.
+
+**PWA** — SleepIt ships its own manifest scoped to `/sleep/`, so it installs as
+a separate home-screen icon with its own name and colour. It reuses the
+root-scoped service worker rather than registering a second one on a narrower
+scope, since one worker already covers `/sleep/` and two would compete for the
+same requests.
 
 ## 🔐 Security
 

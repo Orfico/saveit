@@ -29,9 +29,16 @@
     </style>
     {% block extra_css %}{% endblock %}
 
+    {# SleepIt installs as its own icon: separate manifest, scope /sleep/.
+       The service worker registered at the root already covers this scope. #}
+    <link rel="manifest" href="{% static 'sleepit/manifest.json' %}">
     <meta name="theme-color" content="#6D28D9">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="SleepIt">
+    <link rel="apple-touch-icon" href="{% static 'sleepit/icons/icon-192.png' %}">
+    <link rel="icon" type="image/png" sizes="192x192" href="{% static 'sleepit/icons/icon-192.png' %}">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="bg-gray-50 min-h-screen flex flex-col">
@@ -97,6 +104,7 @@
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'sleepit/js/register-sw.js' %}"></script>
 <script>
   if (window.lucide) lucide.createIcons();
   var tt = document.getElementById('themeToggle');
