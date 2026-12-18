@@ -3,60 +3,83 @@
 
    Three things make this less trivial than it looks:
 
-   * a disabled button is not serialised, so disabling has to wait a tick or
-     a button carrying name/value would drop out of the request;
+   * a disabled control is not serialised, so disabling has to wait a tick or
+     a button carrying name/value would drop out of its own request;
    * coming back through the bfcache restores the DOM as it was, spinner and
-     disabled button included, so the page would look stuck;
+     disabled button included, so the page would look permanently stuck;
    * a download triggers no navigation and no load event, so the only way to
-     know it started is to have the server hand back a token.
+     know it started is a marker the response leaves behind.
+
+   Nothing here assembles HTML from strings: labels come from translated
+   attributes and are set as text, and the spinner is built as DOM.
 */
 (function () {
   'use strict';
 
-  var reduced = window.matchMedia
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var fallback = document.body.getAttribute('data-loading-label') || 'Please wait…';
+  var SVG_NS = 'http://www.w3.org/2000/svg';
   var DOWNLOAD_COOKIE = 'sleepit_download';
   var DOWNLOAD_TIMEOUT = 30000;
 
+  var reduced = window.matchMedia
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fallback = document.body.getAttribute('data-loading-label') || 'Please wait…';
+  var saved = new WeakMap();
+
+  function svg(name, attrs) {
+    var node = document.createElementNS(SVG_NS, name);
+    Object.keys(attrs).forEach(function (key) {
+      node.setAttribute(key, attrs[key]);
+    });
+    return node;
+  }
+
   function spinner() {
-    if (reduced) return '';
-    return '<svg class="animate-spin h-4 w-4 inline-block align-[-2px] mr-2" '
-      + 'viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-      + '<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" '
-      + 'stroke-width="4" fill="none"></circle>'
-      + '<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 '
-      + '0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 '
-      + '7.938l3-2.647z"></path></svg>';
+    var root = svg('svg', {
+      'class': 'animate-spin h-4 w-4 inline-block align-[-2px] mr-2',
+      viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false',
+    });
+    root.appendChild(svg('circle', {
+      'class': 'opacity-25', cx: '12', cy: '12', r: '10',
+      stroke: 'currentColor', 'stroke-width': '4', fill: 'none',
+    }));
+    root.appendChild(svg('path', {
+      'class': 'opacity-75', fill: 'currentColor',
+      d: 'M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 '
+         + '014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z',
+    }));
+    return root;
   }
 
   function busy(el) {
-    if (el.dataset.busy === '1') return false;
-    var label = el.getAttribute('data-loading') || fallback;
-    el.dataset.busy = '1';
-    el.dataset.idleHtml = el.innerHTML;
-    // Freeze the width so the label swap does not make the layout jump.
+    if (saved.has(el)) return false;
+    saved.set(el, Array.prototype.slice.call(el.childNodes));
+    // Freeze the width so swapping the label does not make the layout jump.
     el.style.minWidth = el.offsetWidth + 'px';
-    el.innerHTML = spinner() + '<span>' + label + '</span>';
+    while (el.firstChild) el.removeChild(el.firstChild);
+    if (!reduced) el.appendChild(spinner());
+    var text = document.createElement('span');
+    text.textContent = el.getAttribute('data-loading') || fallback;
+    el.appendChild(text);
     el.setAttribute('aria-busy', 'true');
     return true;
   }
 
   function idle(el) {
-    if (el.dataset.busy !== '1') return;
-    el.innerHTML = el.dataset.idleHtml;
+    var nodes = saved.get(el);
+    if (!nodes) return;
+    while (el.firstChild) el.removeChild(el.firstChild);
+    nodes.forEach(function (node) { el.appendChild(node); });
+    saved.delete(el);
     el.removeAttribute('aria-busy');
     el.removeAttribute('disabled');
-    el.classList.remove('opacity-60', 'cursor-not-allowed');
+    el.classList.remove('opacity-60', 'cursor-not-allowed', 'pointer-events-none');
     el.style.minWidth = '';
-    delete el.dataset.busy;
-    delete el.dataset.idleHtml;
   }
 
   function idleAll() {
-    document.querySelectorAll('[data-busy="1"]').forEach(idle);
-    document.querySelectorAll('[aria-busy="true"]').forEach(function (el) {
-      el.removeAttribute('aria-busy');
+    document.querySelectorAll('[aria-busy="true"]').forEach(idle);
+    document.querySelectorAll('form[aria-busy]').forEach(function (form) {
+      form.removeAttribute('aria-busy');
     });
   }
 
@@ -71,8 +94,8 @@
       });
       if (!started) return;
       form.setAttribute('aria-busy', 'true');
-      // After the current tick: the form has been serialised by then, so a
-      // button with a name and value is still part of the request.
+      // Next tick: the form has been serialised by then, so a button with a
+      // name and a value is still part of the request it just started.
       window.setTimeout(function () {
         buttons.forEach(function (button) {
           button.disabled = true;
@@ -95,11 +118,10 @@
 
   /* ── Downloads ────────────────────────────────────────────────────────── */
 
-  function readCookie(name) {
-    return document.cookie.split('; ').reduce(function (found, pair) {
-      var bits = pair.split('=');
-      return bits[0] === name ? decodeURIComponent(bits.slice(1).join('=')) : found;
-    }, null);
+  function hasCookie(name) {
+    return document.cookie.split('; ').some(function (pair) {
+      return pair.split('=')[0] === name;
+    });
   }
 
   function clearCookie(name) {
@@ -107,21 +129,19 @@
   }
 
   document.querySelectorAll('a[data-download]').forEach(function (link) {
-    var base = link.getAttribute('href');
     link.addEventListener('click', function () {
-      var token = String(Date.now()) + String(Math.floor(Math.random() * 1e6));
-      link.href = base + (base.indexOf('?') === -1 ? '?' : '&') + 't=' + token;
+      // Clear first: a marker left by an earlier download would read as this
+      // one finishing immediately.
+      clearCookie(DOWNLOAD_COOKIE);
       if (!busy(link)) return;
       link.classList.add('opacity-60', 'pointer-events-none');
 
       var started = Date.now();
       var poll = window.setInterval(function () {
-        var done = readCookie(DOWNLOAD_COOKIE) === token;
+        var done = hasCookie(DOWNLOAD_COOKIE);
         if (done || Date.now() - started > DOWNLOAD_TIMEOUT) {
           window.clearInterval(poll);
           if (done) clearCookie(DOWNLOAD_COOKIE);
-          link.classList.remove('opacity-60', 'pointer-events-none');
-          link.href = base;
           idle(link);
         }
       }, 250);

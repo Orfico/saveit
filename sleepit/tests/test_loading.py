@@ -13,8 +13,8 @@ SCRIPT = (Path(settings.BASE_DIR) / 'sleepit' / 'static' / 'sleepit'
           / 'js' / 'loading.js')
 
 
-class DownloadTokenTests(TestCase):
-    """A download causes no navigation, so the server has to confirm it started."""
+class DownloadMarkerTests(TestCase):
+    """A download causes no navigation, so the server has to say it started."""
 
     @classmethod
     def setUpTestData(cls):
@@ -24,31 +24,33 @@ class DownloadTokenTests(TestCase):
     def setUp(self):
         self.client.login(username='luka', password='pw')
 
-    def test_the_token_comes_back_as_a_cookie(self):
-        response = self.client.get(reverse('sleepit:export'), {'t': 'abc123'})
-        self.assertEqual(response.cookies['sleepit_download'].value, 'abc123')
+    def test_the_response_leaves_a_marker(self):
+        response = self.client.get(reverse('sleepit:export'))
+        self.assertEqual(response.cookies['sleepit_download'].value, '1')
 
-    def test_the_cookie_is_short_lived(self):
-        response = self.client.get(reverse('sleepit:export'), {'t': 'abc123'})
+    def test_the_marker_is_short_lived(self):
+        response = self.client.get(reverse('sleepit:export'))
         self.assertEqual(response.cookies['sleepit_download']['max-age'], 60)
 
-    def test_the_cookie_is_readable_by_the_page(self):
+    def test_the_marker_is_readable_by_the_page(self):
         """The polling that stops the spinner runs in JavaScript."""
-        response = self.client.get(reverse('sleepit:export'), {'t': 'abc123'})
+        response = self.client.get(reverse('sleepit:export'))
         self.assertFalse(response.cookies['sleepit_download']['httponly'])
 
-    def test_a_junk_token_is_ignored_not_reflected(self):
-        for token in ['a b', 'a;b', 'a\nb', 'x' * 41, '<script>', '']:
-            with self.subTest(token=token):
-                response = self.client.get(reverse('sleepit:export'), {'t': token})
-                self.assertNotIn('sleepit_download', response.cookies)
+    def test_the_marker_carries_no_request_data(self):
+        """CodeQL flagged the earlier version for reflecting a query parameter.
 
-    def test_the_file_is_served_either_way(self):
-        for params in ({}, {'t': 'abc123'}):
-            with self.subTest(params=params):
-                response = self.client.get(reverse('sleepit:export'), params)
-                self.assertEqual(response.status_code, 200)
-                self.assertIn('attachment', response['Content-Disposition'])
+        Nothing the client sends reaches the cookie now: the page only needs
+        to know that a download started, not which one.
+        """
+        response = self.client.get(reverse('sleepit:export'),
+                                   {'t': 'abc123', 'x': '<script>'})
+        self.assertEqual(response.cookies['sleepit_download'].value, '1')
+
+    def test_the_file_is_served(self):
+        response = self.client.get(reverse('sleepit:export'))
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('attachment', response['Content-Disposition'])
 
 
 class MarkupTests(TestCase):
@@ -106,3 +108,17 @@ class ScriptTests(TestCase):
 
     def test_the_download_poll_gives_up(self):
         self.assertIn('DOWNLOAD_TIMEOUT', self.source)
+
+    def test_no_markup_is_built_from_strings(self):
+        """The label comes from a translated attribute; it is set as text.
+
+        CodeQL flagged the earlier version: an attribute value concatenated
+        into innerHTML is DOM text reinterpreted as HTML.
+        """
+        self.assertNotIn('innerHTML', self.source)
+        self.assertIn('textContent', self.source)
+
+    def test_a_stale_marker_cannot_end_the_next_download_early(self):
+        source = self.source
+        click = source[source.index("a[data-download]"):]
+        self.assertLess(click.index('clearCookie'), click.index('busy(link)'))
