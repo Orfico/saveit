@@ -1,14 +1,18 @@
 """Seed taxonomy: cause categories, their aliases, and strategies.
 
-Kept as plain data so it can be loaded by a management command and asserted
-against in tests, instead of living in a migration.
-"""
-from sleepit.models import SleepCause
+Plain data, so the same definitions can be loaded by a data migration (which
+is how production gets them — Render's free tier has no shell to run a command
+in), by a management command, and asserted against in tests.
 
-E = SleepCause.ENVIRONMENTAL
-B = SleepCause.BEHAVIOURAL
-P = SleepCause.PSYCHOLOGICAL
-F = SleepCause.PHYSIOLOGICAL
+The domain constants are spelled out rather than imported from the models, so
+this module stays importable from a migration, where only historical models
+exist. A test pins them to SleepCause.DOMAINS.
+"""
+
+E = 'environmental'
+B = 'behavioural'
+P = 'psychological'
+F = 'physiological'
 
 # key, label, domain, [aliases]
 CAUSES = [
@@ -50,26 +54,36 @@ STRATEGIES = [
 ]
 
 
-def seed(stdout=None):
-    """Create the system-wide taxonomy. Idempotent."""
-    from sleepit.models import CauseAlias, SleepStrategy
+def seed(stdout=None, apps=None):
+    """Create the system-wide taxonomy. Idempotent.
+
+    Pass *apps* from inside a migration so the historical models are used.
+    """
+    if apps is not None:
+        Cause = apps.get_model('sleepit', 'SleepCause')
+        Alias = apps.get_model('sleepit', 'CauseAlias')
+        Strategy = apps.get_model('sleepit', 'SleepStrategy')
+    else:
+        from sleepit.models import CauseAlias as Alias
+        from sleepit.models import SleepCause as Cause
+        from sleepit.models import SleepStrategy as Strategy
 
     created_causes = created_aliases = created_strategies = 0
 
     for key, label, domain, aliases in CAUSES:
-        cause, made = SleepCause.objects.get_or_create(
+        cause, made = Cause.objects.get_or_create(
             key=key, user=None, defaults={'label': label, 'domain': domain},
         )
         created_causes += int(made)
         for pattern in aliases:
-            _, made = CauseAlias.objects.get_or_create(
+            _, made = Alias.objects.get_or_create(
                 cause=cause, pattern=pattern, user=None,
-                defaults={'match_type': CauseAlias.SUBSTRING},
+                defaults={'match_type': 'substring'},
             )
             created_aliases += int(made)
 
     for key, label in STRATEGIES:
-        _, made = SleepStrategy.objects.get_or_create(
+        _, made = Strategy.objects.get_or_create(
             key=key, user=None, defaults={'label': label},
         )
         created_strategies += int(made)

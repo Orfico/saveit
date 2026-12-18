@@ -190,6 +190,14 @@
                         <span>{% trans "Analytics" %}</span>
                     </a>
 
+                    {% if sleepit_enabled %}
+                    <a href="{% url 'sleepit:dashboard' %}" title="SleepIt"
+                       class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-violet-50 text-gray-700 transition-colors">
+                        <i data-lucide="moon-star" class="w-4 h-4"></i>
+                        <span>SleepIt</span>
+                    </a>
+                    {% endif %}
+
                     <a href="{% url 'core:settings' %}"
                        class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-blue-50 transition-colors {% if request.resolver_match.url_name == 'settings' %}bg-blue-50 text-blue-600{% else %}text-gray-700{% endif %}">
                         <i data-lucide="settings" class="w-4 h-4"></i>
@@ -269,6 +277,14 @@
                         <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
                         <span>{% trans "Analytics" %}</span>
                     </a>
+
+                    {% if sleepit_enabled %}
+                    <a href="{% url 'sleepit:dashboard' %}" title="SleepIt"
+                       class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-violet-50 text-gray-700 transition-colors">
+                        <i data-lucide="moon-star" class="w-4 h-4"></i>
+                        <span>SleepIt</span>
+                    </a>
+                    {% endif %}
 
                     <a href="{% url 'core:settings' %}"
                        class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-blue-50 transition-colors {% if request.resolver_match.url_name == 'settings' %}bg-blue-50 text-blue-600{% else %}text-gray-700{% endif %}">
