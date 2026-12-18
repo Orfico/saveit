@@ -1,3 +1,6 @@
+import re
+
+from django.conf import settings
 from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import redirect
@@ -12,6 +15,11 @@ from sleepit.services import csv_io, extraction
 
 from .base import SleepitMixin
 
+# A download triggers no navigation, so the page cannot tell when the file
+# has been handed over. The browser echoes a token back through a cookie the
+# response sets, which is how the button knows to stop spinning.
+DOWNLOAD_TOKEN_RE = re.compile(r'^[A-Za-z0-9]{1,40}$')
+
 
 class ExportView(SleepitMixin, View):
     """Download every night as CSV."""
@@ -20,6 +28,16 @@ class ExportView(SleepitMixin, View):
         payload = csv_io.export_csv(request.user)
         response = HttpResponse(payload, content_type='text/csv; charset=utf-8')
         response['Content-Disposition'] = 'attachment; filename="sleepit_notti.csv"'
+
+        token = request.GET.get('t', '')
+        if DOWNLOAD_TOKEN_RE.match(token):
+            # Readable by the page on purpose, and short-lived. Anything not
+            # matching the pattern above is ignored rather than reflected.
+            response.set_cookie(
+                'sleepit_download', token, max_age=60,
+                samesite='Lax', httponly=False,
+                secure=not settings.DEBUG,
+            )
         return response
 
 
