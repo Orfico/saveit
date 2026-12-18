@@ -19,19 +19,52 @@ window.SleepItCharts = (function () {
   var MAX_TICK_CHARS = 40;
 
   var responsive = [];
+  var registry = [];
+  var ARC_TYPES = ['doughnut', 'pie', 'polarArea'];
 
   function dark() {
     return document.documentElement.classList.contains('dark');
+  }
+
+  function grid() {
+    return dark() ? '#2f3340' : '#e5e7eb';
+  }
+
+  /* The colour the charts sit on, so arc separators read as gaps. */
+  function surface() {
+    return dark() ? '#1a1d26' : '#ffffff';
   }
 
   function init() {
     Chart.defaults.font.family = 'ui-sans-serif, system-ui, sans-serif';
     Chart.defaults.font.size = 11;
     Chart.defaults.color = dark() ? '#c7cad1' : '#6b7280';
+    // Catches any scale we do not colour by hand.
+    Chart.defaults.borderColor = grid();
+    // Chart.js separates arcs with white. On a dark card that is a bright
+    // outline around every slice rather than a gap between them.
+    if (Chart.defaults.elements && Chart.defaults.elements.arc) {
+      Chart.defaults.elements.arc.borderColor = surface();
+    }
   }
 
-  function grid() {
-    return dark() ? '#2f3340' : '#e5e7eb';
+  /* Polar area and radar read off a radial scale. Chart.js paints a white
+     box behind each of its tick labels, which on a dark card shows up as a
+     stack of grey rectangles with unreadable numbers inside. */
+  function radialScale() {
+    return {
+      r: {
+        beginAtZero: true,
+        ticks: {
+          showLabelBackdrop: false,
+          backdropColor: 'transparent',
+          color: Chart.defaults.color,
+          precision: 0,
+        },
+        grid: { color: grid() },
+        angleLines: { color: grid() },
+      },
+    };
   }
 
   function width(el) {
@@ -84,6 +117,7 @@ window.SleepItCharts = (function () {
         config.options.plugins.legend.position = legendPosition(el);
       }
       var chart = new Chart(el.getContext('2d'), config);
+      registry.push(chart);
       if (options.sideLegend) responsive.push(chart);
       return chart;
     } catch (e) {
@@ -108,10 +142,35 @@ window.SleepItCharts = (function () {
     }, 150);
   });
 
+  /* The theme toggle flips a class and the CSS follows, but a canvas keeps
+     whatever it was painted with. Without this, switching to light mode left
+     dark separators between the slices until the page was reloaded. */
+  function retheme() {
+    init();
+    registry.forEach(function (chart) {
+      var scales = chart.options.scales || {};
+      Object.keys(scales).forEach(function (key) {
+        var scale = scales[key];
+        if (scale.grid && scale.grid.color) scale.grid.color = grid();
+        if (scale.angleLines && scale.angleLines.color) scale.angleLines.color = grid();
+        if (scale.ticks && scale.ticks.color) scale.ticks.color = Chart.defaults.color;
+      });
+      if (ARC_TYPES.indexOf(chart.config.type) !== -1) {
+        (chart.data.datasets || []).forEach(function (dataset) {
+          dataset.borderColor = surface();
+        });
+      }
+      chart.update('none');
+    });
+  }
+
   return {
     init: init,
+    retheme: retheme,
     dark: dark,
     grid: grid,
+    surface: surface,
+    radialScale: radialScale,
     make: make,
     truncate: truncate,
     categoryTicks: categoryTicks,

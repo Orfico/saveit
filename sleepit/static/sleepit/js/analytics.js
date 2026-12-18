@@ -85,6 +85,7 @@
       },
       options: {
         responsive: true, maintainAspectRatio: false,
+        scales: base.radialScale(),
         plugins: { legend: { labels: { boxWidth: 12 } } }
       }
     }, { sideLegend: true });
