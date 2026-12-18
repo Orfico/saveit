@@ -1,0 +1,64 @@
+{% extends "sleepit/base.html" %}
+{% load i18n %}
+{% block title %}SleepIt · {% trans "Data" %}{% endblock %}
+
+{% block content %}
+<h1 class="text-xl font-bold text-gray-900 mb-4">{% trans "Data and backup" %}</h1>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-1">{% trans "Export" %}</h2>
+  <p class="text-xs text-gray-500 mb-3">
+    {{ night_count }} {% trans "nights recorded." %}
+    {% trans "The export carries every field, so it round-trips without loss." %}
+  </p>
+  <a href="{% url 'sleepit:export' %}"
+     class="block text-center bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-lg py-2.5">
+    {% trans "Download CSV" %}
+  </a>
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-1">{% trans "Import" %}</h2>
+  <p class="text-xs text-gray-500 mb-3">
+    {% trans "Accepts the old three-column diary export as well as the full column set." %}
+    <code class="block mt-1 text-[11px] text-gray-400">{{ columns|join:", " }}</code>
+  </p>
+  <form method="post" enctype="multipart/form-data" class="space-y-3">
+    {% csrf_token %}
+    {{ form.file }}
+    {% for e in form.file.errors %}<p class="text-xs text-red-600">{{ e }}</p>{% endfor %}
+    <label class="flex items-start gap-2 text-sm text-gray-700">
+      {{ form.replace }}
+      <span>
+        {{ form.replace.label }}
+        <span class="block text-xs text-gray-500">{{ form.replace.help_text }}</span>
+      </span>
+    </label>
+    <button type="submit" class="w-full border border-gray-300 text-gray-700 font-semibold rounded-lg py-2.5">
+      {% trans "Import" %}
+    </button>
+  </form>
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4">
+  <h2 class="font-semibold text-gray-900 mb-3">{% trans "Settings" %}</h2>
+  <form method="post" action="{% url 'sleepit:settings' %}" class="space-y-3">
+    {% csrf_token %}
+    <div>
+      <label class="block text-xs text-gray-500 mb-1" for="{{ profile_form.acute_phase_end.id_for_label }}">
+        {{ profile_form.acute_phase_end.label }}
+      </label>
+      {{ profile_form.acute_phase_end }}
+    </div>
+    <div>
+      <label class="block text-xs text-gray-500 mb-1" for="{{ profile_form.default_drops.id_for_label }}">
+        {{ profile_form.default_drops.label }}
+      </label>
+      {{ profile_form.default_drops }}
+    </div>
+    <button type="submit" class="w-full border border-gray-300 text-gray-700 font-semibold rounded-lg py-2.5">
+      {% trans "Save settings" %}
+    </button>
+  </form>
+</section>
+{% endblock %}

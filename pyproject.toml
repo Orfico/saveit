@@ -23,4 +23,25 @@ extend-exclude = [
 select = ["E4", "E7", "E9", "F", "I"]
 
 [tool.ruff.lint.isort]
-known-first-party = ["core", "finance_app"]
+known-first-party = ["core", "finance_app", "sleepit"]
+
+# ── Architectural boundary ───────────────────────────────────────────────
+# SleepIt is a compartmentalised app inside the same project: it shares the
+# deploy, the database and django.contrib.auth, and nothing else. Without a
+# machine-checked contract the boundary erodes one convenient import at a
+# time, so CI enforces it.
+[tool.importlinter]
+root_packages = ["core", "sleepit", "finance_app"]
+
+[[tool.importlinter.contracts]]
+name = "sleepit must not import from core"
+type = "forbidden"
+source_modules = ["sleepit"]
+forbidden_modules = ["core"]
+
+[[tool.importlinter.contracts]]
+name = "core must not import from sleepit"
+type = "forbidden"
+source_modules = ["core"]
+forbidden_modules = ["sleepit"]
+

@@ -82,7 +82,12 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'core',
+    'sleepit',
 ]
+
+# SleepIt is always installed so its migrations stay in step with the
+# database; the flag only controls whether its URLs are reachable.
+SLEEPIT_ENABLED = os.getenv('SLEEPIT_ENABLED', 'True') == 'True'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -287,6 +292,11 @@ LOGGING = {
             'propagate': False,
         },
         'core': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+        'sleepit': {
             'handlers': ['console'],
             'level': 'INFO',
             'propagate': False,

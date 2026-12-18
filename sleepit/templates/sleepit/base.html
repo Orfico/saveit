@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+{% load static i18n %}{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>{% block title %}SleepIt{% endblock %}</title>
+
+    {# Independent of SaveIt's base on purpose: the boundary is worth the duplication. #}
+    <script>(function(){var s=localStorage.getItem('sleepit-theme'),p=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;if(s==='dark'||(s===null&&p))document.documentElement.classList.add('dark');})()</script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>tailwind.config={darkMode:'class'}</script>
+    <script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"
+            integrity="sha384-8nT3SpButyvenpAdKYPJzXdSz3zidMGduMoaMvwjKnAWVv238n6P1mhveiJJQWrV"
+            crossorigin="anonymous"></script>
+
+    <style>
+    html.dark{color-scheme:dark}
+    html.dark body{background-color:#0f1117;color:#f3f4f6}
+    html.dark .bg-white{background-color:#1a1d26!important}
+    html.dark .bg-gray-50{background-color:#0f1117!important}
+    html.dark .bg-gray-100{background-color:#262a35!important}
+    html.dark .text-gray-900{color:#f3f4f6!important}
+    html.dark .text-gray-700,html.dark .text-gray-600{color:#c7cad1!important}
+    html.dark .text-gray-500{color:#9ca3af!important}
+    html.dark .border-gray-200,html.dark .border-gray-300{border-color:#2f3340!important}
+    html.dark input,html.dark select,html.dark textarea{background-color:#262a35!important;color:#f3f4f6!important}
+    </style>
+    {% block extra_css %}{% endblock %}
+
+    <meta name="theme-color" content="#6D28D9">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="SleepIt">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+{% if user.is_authenticated %}
+<nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-20">
+  <div class="max-w-3xl mx-auto px-4">
+    <div class="flex items-center justify-between h-14">
+      <a href="{% url 'sleepit:dashboard' %}" class="flex items-center gap-2 font-bold text-gray-900">
+        <i data-lucide="moon-star" class="w-5 h-5 text-violet-600"></i>
+        <span>SleepIt</span>
+      </a>
+      <div class="flex items-center gap-1">
+        {% url 'sleepit:dashboard' as u_dash %}
+        {% url 'sleepit:night_list' as u_list %}
+        {% url 'sleepit:analytics' as u_an %}
+        {% url 'sleepit:causes' as u_causes %}
+        {% url 'sleepit:data' as u_data %}
+        <a href="{{ u_dash }}" title="{% trans 'Dashboard' %}"
+           class="p-2 rounded-lg {% if request.path == u_dash %}bg-violet-50 text-violet-700{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i></a>
+        <a href="{{ u_list }}" title="{% trans 'History' %}"
+           class="p-2 rounded-lg {% if request.path == u_list %}bg-violet-50 text-violet-700{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+          <i data-lucide="list" class="w-5 h-5"></i></a>
+        <a href="{{ u_an }}" title="{% trans 'Analytics' %}"
+           class="p-2 rounded-lg {% if request.path == u_an %}bg-violet-50 text-violet-700{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+          <i data-lucide="bar-chart-3" class="w-5 h-5"></i></a>
+        <a href="{{ u_causes }}" title="{% trans 'Causes' %}"
+           class="p-2 rounded-lg {% if request.path == u_causes %}bg-violet-50 text-violet-700{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+          <i data-lucide="tags" class="w-5 h-5"></i></a>
+        <a href="{{ u_data }}" title="{% trans 'Data' %}"
+           class="p-2 rounded-lg {% if request.path == u_data %}bg-violet-50 text-violet-700{% else %}text-gray-600 hover:bg-gray-100{% endif %}">
+          <i data-lucide="database" class="w-5 h-5"></i></a>
+        <button type="button" id="themeToggle" title="{% trans 'Theme' %}"
+                class="p-2 rounded-lg text-gray-600 hover:bg-gray-100">
+          <i data-lucide="sun-moon" class="w-5 h-5"></i></button>
+      </div>
+    </div>
+  </div>
+</nav>
+{% endif %}
+
+{% if messages %}
+<div class="max-w-3xl mx-auto px-4 w-full mt-3 space-y-2">
+  {% for message in messages %}
+  <div class="rounded-lg px-4 py-2.5 text-sm {% if message.tags == 'error' %}bg-red-50 text-red-800{% else %}bg-emerald-50 text-emerald-800{% endif %}">
+    {{ message }}
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main class="max-w-3xl mx-auto px-4 py-5 w-full flex-1">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="border-t border-gray-200 bg-white mt-8">
+  <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+    <span class="text-xs text-gray-500">SleepIt · {% trans "sleep and insomnia diary" %}</span>
+    <a href="{% url 'core:dashboard' %}" class="text-xs text-gray-500 hover:text-violet-600 flex items-center gap-1">
+      <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> SaveIt
+    </a>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  if (window.lucide) lucide.createIcons();
+  var tt = document.getElementById('themeToggle');
+  if (tt) tt.addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('sleepit-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

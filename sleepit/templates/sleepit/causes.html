@@ -1,0 +1,135 @@
+{% extends "sleepit/base.html" %}
+{% load i18n %}
+{% block title %}SleepIt · {% trans "Causes" %}{% endblock %}
+
+{% block content %}
+<h1 class="text-xl font-bold text-gray-900 mb-4">{% trans "Cause taxonomy" %}</h1>
+
+{% if unconfirmed %}
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-1">{% trans "Suggestions awaiting confirmation" %}</h2>
+  <p class="text-xs text-gray-500 mb-3">
+    {% trans "Matched from a note rather than entered by hand. Confirming keeps them in the analytics." %}
+  </p>
+  {% for link in unconfirmed %}
+  <div class="flex items-center justify-between py-2 border-t border-gray-200 first:border-t-0">
+    <span class="text-sm min-w-0">
+      <span class="block text-gray-900">{{ link.cause.label }}</span>
+      <span class="block text-xs text-gray-500">
+        {{ link.night.date|date:"d/m/Y" }} · {{ link.get_source_display }}
+        {% if link.confidence %}· {{ link.confidence }}{% endif %}
+      </span>
+    </span>
+    <span class="flex gap-1.5 shrink-0">
+      <form method="post" action="{% url 'sleepit:cause_confirm' link.pk %}">
+        {% csrf_token %}
+        <button class="px-3 py-1.5 text-sm rounded-lg bg-violet-600 text-white">✓</button>
+      </form>
+      <form method="post" action="{% url 'sleepit:cause_confirm' link.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reject">
+        <button class="px-3 py-1.5 text-sm rounded-lg border border-gray-300 text-gray-600">✕</button>
+      </form>
+    </span>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-3">{% trans "Categories" %}</h2>
+  {% regroup causes by get_domain_display as domains %}
+  {% for domain in domains %}
+  <h3 class="text-xs uppercase tracking-wide text-gray-400 mt-3 mb-1 first:mt-0">{{ domain.grouper }}</h3>
+  {% for cause in domain.list %}
+  <div class="flex items-center justify-between py-1.5 text-sm">
+    <span class="text-gray-800">
+      {{ cause.label }}
+      {% if cause.is_global %}<span class="text-[11px] text-gray-400">· {% trans "system" %}</span>{% endif %}
+    </span>
+    <span class="text-xs text-gray-500">
+      {{ cause.night_count }} {% trans "nights" %} · {{ cause.alias_count }} alias
+    </span>
+  </div>
+  {% endfor %}
+  {% endfor %}
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-3">{% trans "Add a category" %}</h2>
+  <form method="post" action="{% url 'sleepit:cause_create' %}" class="space-y-2">
+    {% csrf_token %}
+    {{ cause_form.label }}
+    {{ cause_form.domain }}
+    <button type="submit" class="w-full bg-violet-600 text-white font-semibold rounded-lg py-2.5">
+      {% trans "Add" %}
+    </button>
+  </form>
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-1">{% trans "Add an alias" %}</h2>
+  <p class="text-xs text-gray-500 mb-3">
+    {% trans "A text pattern that should map onto a category from now on." %}
+  </p>
+  <form method="post" action="{% url 'sleepit:alias_create' %}" class="space-y-2">
+    {% csrf_token %}
+    {{ alias_form.cause }}
+    {{ alias_form.pattern }}
+    {{ alias_form.match_type }}
+    <button type="submit" class="w-full bg-violet-600 text-white font-semibold rounded-lg py-2.5">
+      {% trans "Add" %}
+    </button>
+  </form>
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+  <h2 class="font-semibold text-gray-900 mb-1">{% trans "Merge categories" %}</h2>
+  <p class="text-xs text-gray-500 mb-3">
+    {% trans "Moves every night and alias onto the target, then removes the source." %}
+  </p>
+  <form method="post" action="{% url 'sleepit:cause_merge' %}" class="space-y-2">
+    {% csrf_token %}
+    <select name="source" class="w-full rounded-lg border border-gray-300 px-3 py-2.5">
+      <option value="">{% trans "Source (removed)" %}</option>
+      {% for cause in causes %}{% if not cause.is_global %}
+      <option value="{{ cause.pk }}">{{ cause.label }}</option>
+      {% endif %}{% endfor %}
+    </select>
+    <select name="target" class="w-full rounded-lg border border-gray-300 px-3 py-2.5">
+      <option value="">{% trans "Target (kept)" %}</option>
+      {% for cause in causes %}<option value="{{ cause.pk }}">{{ cause.label }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="w-full border border-gray-300 text-gray-700 font-semibold rounded-lg py-2.5">
+      {% trans "Merge" %}
+    </button>
+  </form>
+</section>
+
+<section class="bg-white rounded-xl border border-gray-200 p-4">
+  <h2 class="font-semibold text-gray-900 mb-1">{% trans "Unrecognised fragments" %}</h2>
+  <p class="text-xs text-gray-500 mb-3">{% trans "Your taxonomy backlog." %}</p>
+  {% for segment in unmatched %}
+  <div class="flex items-center justify-between py-2 border-t border-gray-200 first:border-t-0 text-sm">
+    <span class="text-gray-700 min-w-0 truncate">{{ segment.text }}
+      <span class="text-xs text-gray-400">×{{ segment.occurrences }}</span>
+    </span>
+    <form method="post" action="{% url 'sleepit:segment_dismiss' segment.pk %}">
+      {% csrf_token %}
+      <button class="px-3 py-1 text-xs rounded-lg border border-gray-300 text-gray-600">
+        {% trans "Dismiss" %}
+      </button>
+    </form>
+  </div>
+  {% empty %}
+  <p class="text-sm text-gray-500">{% trans "Nothing pending." %}</p>
+  {% endfor %}
+
+  <form method="post" action="{% url 'sleepit:reclassify' %}" class="mt-4">
+    {% csrf_token %}
+    <button type="submit" class="w-full border border-gray-300 text-gray-700 rounded-lg py-2.5 text-sm">
+      {% trans "Re-parse every note with the current dictionary" %}
+    </button>
+  </form>
+</section>
+{% endblock %}
