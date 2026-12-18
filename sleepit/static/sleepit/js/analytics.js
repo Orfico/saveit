@@ -9,20 +9,14 @@
   try { d = JSON.parse(raw.textContent); }
   catch (e) { console.error('SleepIt analytics parse error:', e); return; }
 
-  var dark = document.documentElement.classList.contains('dark');
-  Chart.defaults.font.family = 'ui-sans-serif, system-ui, sans-serif';
-  Chart.defaults.font.size = 11;
-  Chart.defaults.color = dark ? '#c7cad1' : '#6b7280';
-  var grid = dark ? '#2f3340' : '#e5e7eb';
+  var base = window.SleepItCharts;
+  if (!base) return;
+  base.init();
+  var dark = base.dark();
+  var grid = base.grid();
+  var make = base.make;
 
   var PALETTE = ['#7c3aed', '#0891b2', '#ca8a04', '#be123c', '#15803d', '#475569'];
-
-  function make(id, config) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    try { new Chart(el.getContext('2d'), config); }
-    catch (e) { console.error('Chart error (' + id + '):', e); }
-  }
 
   function bar(id, labels, values, horizontal) {
     make(id, {
@@ -34,10 +28,15 @@
       options: {
         indexAxis: horizontal ? 'y' : 'x',
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: {
+          legend: { display: false },
+          tooltip: horizontal ? base.fullLabelTooltip() : {},
+        },
         scales: {
           x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: horizontal ? grid : 'transparent' } },
-          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: horizontal ? 'transparent' : grid } }
+          y: horizontal
+            ? { ticks: base.categoryTicks(), grid: { display: false } }
+            : { beginAtZero: true, ticks: { precision: 0 }, grid: { color: grid } }
         }
       }
     });
@@ -55,9 +54,9 @@
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { position: 'right', labels: { boxWidth: 12 } } }
+        plugins: { legend: { labels: { boxWidth: 12 } } }
       }
-    });
+    }, { sideLegend: true });
   }
 
   if (d.weekday) bar('chartWeekday', d.weekday.labels, d.weekday.counts);
@@ -86,9 +85,9 @@
       },
       options: {
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { position: 'right', labels: { boxWidth: 12 } } }
+        plugins: { legend: { labels: { boxWidth: 12 } } }
       }
-    });
+    }, { sideLegend: true });
   }
 
   if (d.latency && d.latency.length) {

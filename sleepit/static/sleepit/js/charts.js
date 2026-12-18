@@ -11,21 +11,14 @@
   try { d = JSON.parse(raw.textContent); }
   catch (e) { console.error('SleepIt data parse error:', e); return; }
 
-  var dark = document.documentElement.classList.contains('dark');
-  Chart.defaults.font.family = 'ui-sans-serif, system-ui, sans-serif';
-  Chart.defaults.font.size = 11;
-  Chart.defaults.color = dark ? '#c7cad1' : '#6b7280';
-  var grid = dark ? '#2f3340' : '#e5e7eb';
+  var base = window.SleepItCharts;
+  if (!base) return;
+  base.init();
+  var grid = base.grid();
+  var make = base.make;
 
   var VIOLET = '#7c3aed';
   var SLATE = '#64748b';
-
-  function make(id, config) {
-    var el = document.getElementById(id);
-    if (!el) return;
-    try { new Chart(el.getContext('2d'), config); }
-    catch (e) { console.error('Chart error (' + id + '):', e); }
-  }
 
   /* Nights of use per period */
   if (d.period && d.period.length) {
@@ -126,10 +119,14 @@
       options: {
         indexAxis: 'y',
         responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: {
+          legend: { display: false },
+          // "Risveglio per minzione" would squeeze the bars off the canvas.
+          tooltip: base.fullLabelTooltip()
+        },
         scales: {
           x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: grid } },
-          y: { grid: { display: false } }
+          y: { ticks: base.categoryTicks(), grid: { display: false } }
         }
       }
     });
