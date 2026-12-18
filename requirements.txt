@@ -12,7 +12,7 @@ jmespath==1.1.0
 Levenshtein==0.27.3
 packaging==25.0
 pillow==13.0.0
-psycopg2-binary==2.9.9
+psycopg2-binary==2.9.13
 python-barcode==0.16.1
 python-dateutil==2.9.0.post0
 python-Levenshtein==0.27.3
