@@ -23,6 +23,7 @@ SAMPLE = [
     'Drops per night', 'Most frequent causes', 'Recent nights', 'Night of',
     'Insomnia type', 'Cause taxonomy', 'Unrecognised fragments', 'Timings',
     'Data and backup', 'Download CSV', 'Night saved.', 'Trouble falling asleep',
+    'Please wait…', 'Preparing the file…', 'Importing…', 'Saving…',
 ]
 
 

@@ -117,7 +117,10 @@ class SleepNightForm(forms.ModelForm):
 class CsvImportForm(forms.Form):
     file = forms.FileField(
         label=_('CSV file'),
-        widget=forms.ClearableFileInput(attrs={'accept': '.csv,text/csv,text/plain'}),
+        widget=forms.ClearableFileInput(attrs={
+            'accept': '.csv,text/csv,text/plain',
+            'data-filename-target': 'chosenFile',
+        }),
     )
     replace = forms.BooleanField(
         required=False,

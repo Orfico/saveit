@@ -1697,3 +1697,31 @@ msgstr "Notte salvata."
 #. SleepIt
 msgid "Night deleted."
 msgstr "Notte eliminata."
+
+#. SleepIt
+msgid "Please wait…"
+msgstr "Attendere…"
+
+#. SleepIt
+msgid "Preparing the file…"
+msgstr "Preparazione del file…"
+
+#. SleepIt
+msgid "Importing…"
+msgstr "Importazione…"
+
+#. SleepIt
+msgid "Saving…"
+msgstr "Salvataggio…"
+
+#. SleepIt
+msgid "Deleting…"
+msgstr "Eliminazione…"
+
+#. SleepIt
+msgid "Re-parsing…"
+msgstr "Rianalisi…"
+
+#. SleepIt
+msgid "Merging…"
+msgstr "Unione…"

@@ -97,7 +97,8 @@
   </section>
 
   <div class="flex gap-2">
-    <button type="submit" class="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-lg py-3">
+    <button type="submit" data-loading="{% trans 'Saving…' %}"
+            class="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-semibold rounded-lg py-3">
       {% if object %}{% trans "Update" %}{% else %}{% trans "Save night" %}{% endif %}
     </button>
     <a href="{% url 'sleepit:dashboard' %}" class="px-5 py-3 rounded-lg border border-gray-300 text-gray-700">

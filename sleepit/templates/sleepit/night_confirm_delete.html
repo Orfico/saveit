@@ -10,7 +10,8 @@
   </p>
   <form method="post" class="flex gap-2">
     {% csrf_token %}
-    <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg py-3">
+    <button type="submit" data-loading="{% trans 'Deleting…' %}"
+            class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg py-3">
       {% trans "Delete" %}
     </button>
     <a href="{% url 'sleepit:night_update' object.pk %}"

@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.http import HttpResponse
 from django.shortcuts import redirect
@@ -12,6 +13,14 @@ from sleepit.services import csv_io, extraction
 
 from .base import SleepitMixin
 
+# A download triggers no navigation, so the page cannot tell when the file has
+# been handed over. The response drops a short-lived marker cookie and the page
+# polls for it. The client sends nothing: an earlier version echoed a token
+# back from the query string, which works but reflects user input into a
+# Set-Cookie header for no benefit — the page only needs to know *that* the
+# download started, not which one.
+DOWNLOAD_COOKIE = 'sleepit_download'
+
 
 class ExportView(SleepitMixin, View):
     """Download every night as CSV."""
@@ -20,6 +29,11 @@ class ExportView(SleepitMixin, View):
         payload = csv_io.export_csv(request.user)
         response = HttpResponse(payload, content_type='text/csv; charset=utf-8')
         response['Content-Disposition'] = 'attachment; filename="sleepit_notti.csv"'
+        # Readable by the page on purpose: that is what stops the spinner.
+        response.set_cookie(
+            DOWNLOAD_COOKIE, '1', max_age=60,
+            samesite='Lax', httponly=False, secure=not settings.DEBUG,
+        )
         return response
 
 
