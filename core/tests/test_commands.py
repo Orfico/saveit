@@ -6,10 +6,11 @@ from io import StringIO
 from dateutil.relativedelta import relativedelta
 from django.contrib.auth.models import User
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase
 from django.utils import timezone
 
-from core.models import Category, Transaction
+from core.models import Category, FamilyProfile, Transaction
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -299,3 +300,83 @@ class GenerateRecurringTransactionsMultiUserTest(TestCase):
             user=self.user1, description='User1 Recurring', is_recurring=False).exists())
         self.assertTrue(Transaction.objects.filter(
             user=self.user2, description='User2 Recurring', is_recurring=False).exists())
+
+
+
+# ---------------------------------------------------------------------------
+# paid_by propagation (family accounts)
+# ---------------------------------------------------------------------------
+
+class GenerateRecurringTransactionsPaidByTest(TestCase):
+    """Generated copies must carry paid_by, otherwise family accounts lose the
+    per-member split on the dashboard and in analytics."""
+
+    def setUp(self):
+        self.family_user = User.objects.create_user(username='family', password='pass')
+        self.profile = FamilyProfile.objects.create(
+            user=self.family_user, member_1='Luca', member_2='Anna',
+        )
+        self.plain_user = User.objects.create_user(username='plain', password='pass')
+        self.family_cat = Category.objects.create(
+            name='Utilities', type=Category.EXPENSE,
+            user=self.family_user, scope=Category.PERSONAL,
+        )
+        self.plain_cat = Category.objects.create(
+            name='Utilities', type=Category.EXPENSE,
+            user=self.plain_user, scope=Category.PERSONAL,
+        )
+
+    def _make_master(self, user, category, paid_by=None, description='Vodafone'):
+        return Transaction.objects.create(
+            user=user, category=category,
+            amount=Decimal('-29.90'), description=description,
+            date=_master_date_for_monthly(), is_recurring=True,
+            recurrence_interval=Transaction.MONTHLY, paid_by=paid_by,
+        )
+
+    def test_copy_inherits_master_paid_by(self):
+        self._make_master(self.family_user, self.family_cat, paid_by=Transaction.MEMBER_2)
+        _run()
+        copy = Transaction.objects.get(
+            user=self.family_user, description='Vodafone', is_recurring=False,
+        )
+        self.assertEqual(copy.paid_by, Transaction.MEMBER_2)
+
+    def test_override_accepts_member_name(self):
+        self._make_master(self.family_user, self.family_cat, paid_by=Transaction.MEMBER_2)
+        _run(['--paid-by', 'Luca'])
+        copy = Transaction.objects.get(
+            user=self.family_user, description='Vodafone', is_recurring=False,
+        )
+        self.assertEqual(copy.paid_by, Transaction.MEMBER_1)
+
+    def test_override_accepts_member_key(self):
+        self._make_master(self.family_user, self.family_cat, paid_by=Transaction.MEMBER_1)
+        _run(['--paid-by', 'member_2'])
+        copy = Transaction.objects.get(
+            user=self.family_user, description='Vodafone', is_recurring=False,
+        )
+        self.assertEqual(copy.paid_by, Transaction.MEMBER_2)
+
+    def test_override_is_case_insensitive(self):
+        self._make_master(self.family_user, self.family_cat)
+        _run(['--paid-by', 'lUcA'])
+        copy = Transaction.objects.get(
+            user=self.family_user, description='Vodafone', is_recurring=False,
+        )
+        self.assertEqual(copy.paid_by, Transaction.MEMBER_1)
+
+    def test_unknown_member_aborts_without_writing(self):
+        self._make_master(self.family_user, self.family_cat)
+        initial = Transaction.objects.count()
+        with self.assertRaises(CommandError):
+            _run(['--paid-by', 'Giacomo'])
+        self.assertEqual(Transaction.objects.count(), initial)
+
+    def test_standard_account_never_gets_paid_by(self):
+        self._make_master(self.plain_user, self.plain_cat, description='Netflix')
+        _run(['--paid-by', 'Luca'])
+        copy = Transaction.objects.get(
+            user=self.plain_user, description='Netflix', is_recurring=False,
+        )
+        self.assertIsNone(copy.paid_by)

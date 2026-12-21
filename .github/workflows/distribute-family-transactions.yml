@@ -7,6 +7,15 @@ on:
 
   # Allow manual triggering from the Actions tab
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run — list what would be distributed without writing anything'
+        type: boolean
+        default: false
+      target_date:
+        description: 'Target date YYYY-MM-DD (default: today)'
+        type: string
+        default: ''
 
 jobs:
   distribute-transactions:
@@ -34,8 +43,17 @@ jobs:
           SECRET_KEY: ${{ secrets.SECRET_KEY }}
           DEBUG: 'False'
           ALLOWED_HOSTS: 'github-actions'
+          DRY_RUN: ${{ inputs.dry_run }}
+          TARGET_DATE: ${{ inputs.target_date }}
         run: |
-          python manage.py distribute_family_transactions
+          args=()
+          if [ "${DRY_RUN:-false}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          if [ -n "${TARGET_DATE:-}" ]; then
+            args+=(--date "${TARGET_DATE}")
+          fi
+          python manage.py distribute_family_transactions "${args[@]}"
 
       - name: Success notification
         if: success()

@@ -1,0 +1,46 @@
+name: Keepalive
+
+# GitHub disables scheduled workflows in a repository with no activity for 60
+# days. That is exactly what happened on 2026-10-20: both the recurring
+# transactions job and the family distribution job were switched off silently
+# and recurring transactions stopped being generated. This workflow pushes an
+# empty commit whenever the repository has been quiet for a while, which resets
+# the inactivity timer before it can reach 60 days.
+
+on:
+  schedule:
+    # Every Monday at 03:00 UTC
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 📋 Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: ⏱️ Push an empty commit if the repository has been quiet
+        run: |
+          set -euo pipefail
+          last_commit=$(git log -1 --format=%ct)
+          now=$(date +%s)
+          days=$(( (now - last_commit) / 86400 ))
+          echo "Last commit: ${days} day(s) ago"
+
+          if [ "${days}" -lt 30 ]; then
+            echo "✅ Repository is active — no keepalive commit needed."
+            exit 0
+          fi
+
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: keepalive after ${days} days of inactivity [skip ci] [skip render]"
+          git push
+          echo "✅ Keepalive commit pushed — scheduled workflows stay enabled."
