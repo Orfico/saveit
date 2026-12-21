@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from dateutil.relativedelta import relativedelta
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from core.models import Transaction
@@ -19,6 +19,47 @@ def next_occurrence(current_date, interval, recurrence_days=None):
         return current_date + relativedelta(months=1)
 
 
+def resolve_member_key(family_profile, raw):
+    """Map a member name (or raw 'member_1'/'member_2' key) to a paid_by value.
+
+    Returns None when the value matches neither member of the profile.
+    """
+    value = (raw or '').strip().lower()
+    if not value:
+        return None
+    if value in (Transaction.MEMBER_1, Transaction.MEMBER_2):
+        return value
+    if value == (family_profile.member_1 or '').strip().lower():
+        return Transaction.MEMBER_1
+    if value == (family_profile.member_2 or '').strip().lower():
+        return Transaction.MEMBER_2
+    return None
+
+
+def paid_by_for_copy(master, override=None):
+    """Return the paid_by value a generated copy of `master` must carry.
+
+    Non-family accounts never use paid_by. Family accounts inherit the master's
+    own value unless an explicit override is supplied.
+    """
+    family_profile = getattr(master.user, 'family_profile', None)
+    if family_profile is None:
+        return None
+
+    if override:
+        key = resolve_member_key(family_profile, override)
+        if key is None:
+            raise CommandError(
+                f'--paid-by "{override}" does not match either member of '
+                f'{family_profile} (user {master.user.username}). '
+                f'Use "{family_profile.member_1}", "{family_profile.member_2}", '
+                f'"member_1" or "member_2".'
+            )
+        return key
+
+    return master.paid_by
+
+
 class Command(BaseCommand):
     help = 'Generate all due recurring transactions up to today'
 
@@ -28,9 +69,21 @@ class Command(BaseCommand):
             action='store_true',
             help='Show what would be done without creating transactions',
         )
+        parser.add_argument(
+            '--paid-by',
+            dest='paid_by',
+            default=None,
+            help=(
+                'Family accounts only: attribute every generated copy to this member, '
+                'given as the member name configured in the family profile or as '
+                '"member_1"/"member_2". Defaults to inheriting the master transaction\'s '
+                'own paid_by.'
+            ),
+        )
 
     def handle(self, *args, **options):
         dry_run = options['dry_run']
+        paid_by_override = options.get('paid_by')
         today = timezone.now().date()
 
         self.stdout.write(self.style.SUCCESS(f'\n🔄 Generating recurring transactions up to {today}\n'))
@@ -49,6 +102,8 @@ class Command(BaseCommand):
         skipped_count = 0
 
         for master in recurring_transactions:
+            copy_paid_by = paid_by_for_copy(master, paid_by_override)
+
             # Start from the most recent copy so we never regenerate old ones
             last_copy = Transaction.objects.filter(
                 user=master.user,
@@ -92,14 +147,19 @@ class Command(BaseCommand):
                         notes=master.notes,
                         date=target_date,
                         is_recurring=False,
+                        paid_by=copy_paid_by,
                     )
                     self.stdout.write(self.style.SUCCESS(
-                        f'✅ Created: {master.description} - €{master.amount} on {target_date}'
+                        f'✅ Created: {master.user.username} | {master.description} - '
+                        f'€{master.amount} on {target_date}'
+                        f'{f" (paid_by={copy_paid_by})" if copy_paid_by else ""}'
                     ))
                     created_count += 1
                 else:
                     self.stdout.write(self.style.SUCCESS(
-                        f'🔍 [DRY-RUN] Would create: {master.description} - €{master.amount} on {target_date}'
+                        f'🔍 [DRY-RUN] Would create: {master.user.username} | {master.description} - '
+                        f'€{master.amount} on {target_date}'
+                        f'{f" (paid_by={copy_paid_by})" if copy_paid_by else ""}'
                     ))
                     created_count += 1
 

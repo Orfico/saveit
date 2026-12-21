@@ -7,6 +7,15 @@ on:
   
   # Allow manual triggering of the workflow from the Actions tab
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run — list what would be created without writing anything'
+        type: boolean
+        default: false
+      paid_by:
+        description: 'Family accounts: attribute generated copies to this member (member name, or member_1/member_2). Leave empty to inherit each recurring transaction own paid_by.'
+        type: string
+        default: ''
 
 jobs:
   generate-transactions:
@@ -34,8 +43,17 @@ jobs:
           SECRET_KEY: ${{ secrets.SECRET_KEY }}
           DEBUG: 'False'
           ALLOWED_HOSTS: 'github-actions'
+          DRY_RUN: ${{ inputs.dry_run }}
+          PAID_BY: ${{ inputs.paid_by }}
         run: |
-          python manage.py generate_recurring_transactions
+          args=()
+          if [ "${DRY_RUN:-false}" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          if [ -n "${PAID_BY:-}" ]; then
+            args+=(--paid-by "${PAID_BY}")
+          fi
+          python manage.py generate_recurring_transactions "${args[@]}"
       
       - name: ✅ Success notification
         if: success()
