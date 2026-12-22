@@ -41,7 +41,9 @@ class AnalyticsView(SleepitMixin, TemplateView):
             'period': stats.by_period(user, period='month', limit=24),
             'domains': causes['domains'],
             'onset': ctx['onset'],
-            'heatmap': stats.calendar_heatmap(user, year=year),
+            # Every year at once, so changing the year redraws the calendar
+            # in place instead of reloading the page and losing the scroll.
+            'heatmap': {str(y): stats.calendar_heatmap(user, year=y) for y in years},
             'year': year,
             'today': timezone.localdate().isoformat(),
         })

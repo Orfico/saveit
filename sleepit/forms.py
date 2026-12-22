@@ -10,17 +10,17 @@ from sleepit.models import (
     SleepProfile,
     SleepStrategy,
 )
+from sleepit.widgets import SplitTimeWidget
 
 INPUT = ('w-full rounded-lg border border-gray-300 px-3 py-2.5 '
          'focus:outline-none focus:ring-2 focus:ring-indigo-500')
 
-# <input type="date"> and <input type="time"> only accept ISO values. Under
-# an Italian or French locale Django would localise them to 17/12/2026, which
-# the native control silently rejects, leaving the field blank. Pinning the
-# widget format is the fix; the browser still *displays* it in the user's
-# own format.
+# <input type="date"> only accepts an ISO value. Under an Italian or French
+# locale Django would localise it to 17/12/2026, which the native control
+# silently rejects, leaving the field blank. Pinning the widget format is the
+# fix; the browser still *displays* it in the user's own format. (Times no
+# longer use a native input at all: see sleepit/widgets.py.)
 DATE_FORMAT = '%Y-%m-%d'
-TIME_FORMAT = '%H:%M'
 
 
 def visible_to(model, user):
@@ -51,12 +51,9 @@ class SleepNightForm(forms.ModelForm):
                 'class': 'w-24 text-center text-2xl font-bold rounded-lg '
                          'border border-gray-300 py-2',
             }),
-            'bedtime': forms.TimeInput(format=TIME_FORMAT,
-                                       attrs={'type': 'time', 'class': INPUT}),
-            'intake_time': forms.TimeInput(format=TIME_FORMAT,
-                                       attrs={'type': 'time', 'class': INPUT}),
-            'final_wake': forms.TimeInput(format=TIME_FORMAT,
-                                       attrs={'type': 'time', 'class': INPUT}),
+            'bedtime': SplitTimeWidget(),
+            'intake_time': SplitTimeWidget(),
+            'final_wake': SplitTimeWidget(),
             'night_wakes': forms.NumberInput(attrs={'min': 0, 'max': 20, 'class': INPUT}),
             'onset_type': forms.Select(attrs={'class': INPUT}),
             'strategies': forms.CheckboxSelectMultiple(),
@@ -74,6 +71,11 @@ class SleepNightForm(forms.ModelForm):
         self.fields['strategies'].required = False
         if self.instance.pk:
             self.fields['causes'].initial = self.instance.causes.all()
+
+    @property
+    def time_fields(self):
+        """The three clock times, for the template to lay out as a group."""
+        return [self['bedtime'], self['intake_time'], self['final_wake']]
 
     def clean_date(self):
         date = self.cleaned_data['date']

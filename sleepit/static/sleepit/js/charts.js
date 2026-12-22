@@ -20,15 +20,38 @@
   var VIOLET = '#7c3aed';
   var SLATE = '#64748b';
 
+  /* Filters switch in the page. They used to be links that reloaded it,
+     which threw the reader back to the top every time. The server sends every
+     variant up front; the query string still sets the initial state and is
+     kept in sync, so a refresh or a bookmark lands on the same view. */
+  var state = {
+    period: (d.selected && d.selected.period) || 'month',
+    range: (d.selected && d.selected.range) || null
+  };
+
+  function clear(id) {
+    var el = document.getElementById(id);
+    var existing = el && Chart.getChart ? Chart.getChart(el) : null;
+    if (existing) existing.destroy();
+  }
+
+  function toggleEmpty(id, empty) {
+    var note = document.getElementById(id);
+    if (note) note.hidden = !empty;
+  }
+
   /* Nights of use per period */
-  if (d.period && d.period.length) {
+  function renderPeriod() {
+    var rows = (d.period && d.period[state.period]) || [];
+    toggleEmpty('chartPeriodEmpty', !rows.length);
+    if (!rows.length) { clear('chartPeriod'); return; }
     make('chartPeriod', {
       type: 'bar',
       data: {
-        labels: d.period.map(function (p) { return p.label + ' ' + p.sub; }),
+        labels: rows.map(function (p) { return p.label + ' ' + p.sub; }),
         datasets: [{
           label: 'Notti di uso',
-          data: d.period.map(function (p) { return p.count; }),
+          data: rows.map(function (p) { return p.count; }),
           backgroundColor: VIOLET,
           borderRadius: 4
         }]
@@ -40,7 +63,7 @@
           tooltip: {
             callbacks: {
               afterLabel: function (ctx) {
-                var avg = d.period[ctx.dataIndex].avg_drops;
+                var avg = rows[ctx.dataIndex].avg_drops;
                 return avg ? 'Media gocce: ' + avg : '';
               }
             }
@@ -54,15 +77,33 @@
     });
   }
 
+  /* The same cut stats.trend() makes on the server: date >= today - days,
+     on the server's date. The moving average was computed over every intake
+     before filtering, so trimming it here gives the same line. */
+  function cutoff(days) {
+    if (!days || !d.today) return null;
+    var t = new Date(d.today + 'T00:00:00Z');
+    return new Date(t.getTime() - days * 86400000).toISOString().slice(0, 10);
+  }
+
   /* Drops per night + moving average */
-  if (d.trend && d.trend.points && d.trend.points.length) {
+  function renderTrend() {
+    var all = (d.trend && d.trend.points) || [];
+    var averages = (d.trend && d.trend.moving_average) || [];
+    var from = cutoff(state.range);
+    var points = from ? all.filter(function (p) { return p.date >= from; }) : all;
+    var line = from ? averages.filter(function (p) { return p.date >= from; }) : averages;
+
+    toggleEmpty('chartTrendEmpty', !points.length);
+    if (!points.length) { clear('chartTrend'); return; }
+
     make('chartTrend', {
       type: 'line',
       data: {
         datasets: [
           {
             label: 'Gocce',
-            data: d.trend.points.map(function (p) { return { x: p.date, y: p.drops }; }),
+            data: points.map(function (p) { return { x: p.date, y: p.drops }; }),
             showLine: false,
             pointRadius: 4,
             pointBackgroundColor: VIOLET,
@@ -70,7 +111,7 @@
           },
           {
             label: 'Media mobile (5)',
-            data: d.trend.moving_average.map(function (p) { return { x: p.date, y: p.value }; }),
+            data: line.map(function (p) { return { x: p.date, y: p.value }; }),
             borderColor: SLATE,
             borderDash: [5, 4],
             borderWidth: 1.5,
@@ -88,7 +129,7 @@
           y: { beginAtZero: true, grid: { color: grid }, title: { display: true, text: 'gocce' } },
           x: {
             type: 'category',
-            labels: d.trend.points.map(function (p) { return p.date; }),
+            labels: points.map(function (p) { return p.date; }),
             ticks: {
               maxTicksLimit: 8,
               callback: function (value) {
@@ -102,6 +143,57 @@
       }
     });
   }
+
+  var ON = ['bg-gray-900', 'text-white'];
+  var OFF = ['bg-gray-100', 'text-gray-700'];
+
+  function markActive(selector, isActive) {
+    document.querySelectorAll(selector).forEach(function (el) {
+      var active = isActive(el);
+      ON.forEach(function (c) { el.classList.toggle(c, active); });
+      OFF.forEach(function (c) { el.classList.toggle(c, !active); });
+      el.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function syncUrl() {
+    if (!window.history || !window.history.replaceState) return;
+    var params = new URLSearchParams(window.location.search);
+    params.set('period', state.period);
+    if (state.range) params.set('range', String(state.range));
+    else params.delete('range');
+    var query = params.toString();
+    window.history.replaceState(null, '',
+      window.location.pathname + (query ? '?' + query : '') + window.location.hash);
+  }
+
+  document.querySelectorAll('[data-period]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      state.period = link.getAttribute('data-period');
+      markActive('[data-period]', function (el) {
+        return el.getAttribute('data-period') === state.period;
+      });
+      renderPeriod();
+      syncUrl();
+    });
+  });
+
+  document.querySelectorAll('[data-range]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      event.preventDefault();
+      var value = link.getAttribute('data-range');
+      state.range = value ? parseInt(value, 10) : null;
+      markActive('[data-range]', function (el) {
+        return el.getAttribute('data-range') === (state.range ? String(state.range) : '');
+      });
+      renderTrend();
+      syncUrl();
+    });
+  });
+
+  renderPeriod();
+  renderTrend();
 
   /* Top causes */
   if (d.causes && d.causes.length) {

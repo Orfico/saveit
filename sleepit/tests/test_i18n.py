@@ -24,6 +24,9 @@ SAMPLE = [
     'Insomnia type', 'Cause taxonomy', 'Unrecognised fragments', 'Timings',
     'Data and backup', 'Download CSV', 'Night saved.', 'Trouble falling asleep',
     'Please wait…', 'Preparing the file…', 'Importing…', 'Saving…',
+    # Not 'Minutes': it is spelt the same in French, so an untranslated
+    # entry and a correct one look identical to this check.
+    'Hour', 'Year', 'No intakes in this period.',
 ]
 
 

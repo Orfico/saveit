@@ -1,0 +1,8 @@
+{% spaceless %}
+<span class="inline-flex items-center gap-1">
+  {% for widget in widget.subwidgets %}
+    {% if not forloop.first %}<span class="text-gray-500 font-semibold" aria-hidden="true">:</span>{% endif %}
+    {% include widget.template_name %}
+  {% endfor %}
+</span>
+{% endspaceless %}

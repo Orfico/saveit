@@ -20,6 +20,7 @@ window.SleepItCharts = (function () {
 
   var responsive = [];
   var registry = [];
+  var rethemeHooks = [];
   var ARC_TYPES = ['doughnut', 'pie', 'polarArea'];
 
   function dark() {
@@ -86,10 +87,25 @@ window.SleepItCharts = (function () {
     };
   }
 
+  function forget(chart) {
+    [registry, responsive].forEach(function (list) {
+      var index = list.indexOf(chart);
+      if (index !== -1) list.splice(index, 1);
+    });
+  }
+
   function make(id, config, options) {
     var el = document.getElementById(id);
     if (!el) return null;
     options = options || {};
+    // Switching a filter redraws on the same canvas. Chart.js refuses a second
+    // chart on a canvas in use, and a destroyed chart left in the registry
+    // would make retheme() call update() on something that no longer exists.
+    var previous = Chart.getChart ? Chart.getChart(el) : null;
+    if (previous) {
+      forget(previous);
+      previous.destroy();
+    }
     try {
       if (options.sideLegend) {
         config.options = config.options || {};
@@ -143,11 +159,20 @@ window.SleepItCharts = (function () {
       }
       chart.update('none');
     });
+    // Things drawn outside Chart.js (the calendar) repaint themselves.
+    rethemeHooks.forEach(function (fn) {
+      try { fn(); } catch (e) { console.error('retheme hook:', e); }
+    });
+  }
+
+  function onRetheme(fn) {
+    if (typeof fn === 'function') rethemeHooks.push(fn);
   }
 
   return {
     init: init,
     retheme: retheme,
+    onRetheme: onRetheme,
     dark: dark,
     grid: grid,
     surface: surface,
