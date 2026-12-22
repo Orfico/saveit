@@ -60,8 +60,21 @@ class RealDataStatsTests(TestCase):
         self.assertEqual(summary['current_free_streak'], 0)
         self.assertEqual(summary['days_since_last'], 1)
 
-    def test_median_gap(self):
-        self.assertEqual(stats.summary(self.user, today=TODAY)['median_gap'], 0)
+    def test_free_nights_over_the_last_90(self):
+        """19/09 to 17/12, ending the night before TODAY: 13 nights of use."""
+        free = stats.summary(self.user, today=TODAY)['free_90']
+        self.assertEqual((free['free'], free['total'], free['share']), (77, 90, 86))
+        self.assertEqual(free['start'], date(2026, 9, 19))
+        self.assertEqual(free['end'], date(2026, 12, 17))
+
+    def test_free_nights_over_the_90_before(self):
+        """21/06 to 18/09: 12 nights of use, 78 of 90 free."""
+        previous = stats.summary(self.user, today=TODAY)['free_90_previous']
+        self.assertEqual((previous['free'], previous['total'], previous['share']), (78, 90, 87))
+
+    def test_the_median_gap_is_gone(self):
+        """It read 0 on a diary that was 80% free: intakes come in runs."""
+        self.assertNotIn('median_gap', stats.summary(self.user, today=TODAY))
 
     def test_nights_per_month_matches_the_export(self):
         counts = {row['label']: row['count'] for row in stats.by_period(self.user, limit=12)}
@@ -143,3 +156,38 @@ class EmptyStateTests(TestCase):
         SleepNight.objects.create(user=self.user, date=date(2026, 12, 1), drops=0)
         self.assertEqual(stats.trend(self.user)['points'], [])
         self.assertEqual(stats.summary(self.user, today=TODAY)['total'], 0)
+
+
+class FreeNightsWindowTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user('nuovo', password='x')
+
+    def test_no_diary_no_figure(self):
+        self.assertIsNone(stats.free_nights(self.user, today=TODAY))
+
+    def test_a_young_diary_counts_from_its_first_night(self):
+        """Nights before the diary existed are not free, just unrecorded."""
+        # First night 08/12; the window runs to 17/12, the night before TODAY.
+        SleepNight.objects.create(user=self.user, date=date(2026, 12, 8), drops=16)
+        SleepNight.objects.create(user=self.user, date=date(2026, 12, 11), drops=16)
+        free = stats.free_nights(self.user, today=TODAY)
+        self.assertEqual((free['free'], free['total'], free['share']), (8, 10, 80))
+
+    def test_tonight_is_not_counted(self):
+        """Tonight has not happened yet; an intake dated today stays outside."""
+        SleepNight.objects.create(user=self.user, date=date(2026, 12, 1), drops=16)
+        SleepNight.objects.create(user=self.user, date=TODAY, drops=16)
+        free = stats.free_nights(self.user, today=TODAY)
+        self.assertEqual(free['end'], date(2026, 12, 17))
+        self.assertEqual(free['total'] - free['free'], 1)
+
+    def test_a_medication_free_record_is_a_free_night(self):
+        SleepNight.objects.create(user=self.user, date=date(2026, 12, 10), drops=16)
+        SleepNight.objects.create(user=self.user, date=date(2026, 12, 11), drops=0)
+        free = stats.free_nights(self.user, today=TODAY)
+        self.assertEqual(free['total'] - free['free'], 1)
+
+    def test_no_comparison_before_the_diary_began(self):
+        SleepNight.objects.create(user=self.user, date=date(2026, 12, 1), drops=16)
+        self.assertIsNone(stats.free_nights(self.user, today=TODAY, shift=90))

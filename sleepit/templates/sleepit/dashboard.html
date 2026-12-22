@@ -73,15 +73,19 @@
         {% trans "previous 30" %}: {{ summary.previous_30.count }}
       </div>
     </div>
+    {% with free=summary.free_90 previous=summary.free_90_previous %}
     <div class="rounded-xl p-3 bg-white border border-gray-200">
       <div class="text-2xl font-bold text-gray-900">
-        {% if summary.median_gap is not None %}{{ summary.median_gap }}{% else %}—{% endif %}
+        {% if free %}{{ free.share }}%{% else %}—{% endif %}
       </div>
-      <div class="text-xs text-gray-600">{% trans "Median nights between uses" %}</div>
+      <div class="text-xs text-gray-600">{% trans "Free nights, last 90 days" %}</div>
+      {% if free %}
       <div class="text-[11px] text-gray-500 mt-0.5">
-        {% trans "longest run of use" %}: {{ summary.longest_run.length }}
+        {{ free.free }}/{{ free.total }}{% if previous %} · {% trans "previous 90" %}: {{ previous.share }}%{% endif %}
       </div>
+      {% endif %}
     </div>
+    {% endwith %}
   </div>
   {% else %}
   <p class="text-sm text-gray-500 bg-white border border-gray-200 rounded-xl p-4">

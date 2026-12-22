@@ -1759,3 +1759,11 @@ msgstr "Anno"
 #. SleepIt
 msgid "No intakes in this period."
 msgstr "Nessuna assunzione in questo periodo."
+
+#. SleepIt
+msgid "Free nights, last 90 days"
+msgstr "Notti libere, ultimi 90 giorni"
+
+#. SleepIt
+msgid "previous 90"
+msgstr "90 precedenti"

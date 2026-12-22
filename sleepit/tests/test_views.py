@@ -300,3 +300,19 @@ class DataViewTests(TestCase):
         profile = SleepProfile.objects.get(user=self.user)
         self.assertEqual(profile.acute_phase_end, date(2026, 5, 4))
         self.assertEqual(profile.default_drops, 15)
+
+
+class FreeNightsCardTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create_user('luka', password='pw')
+        SleepNight.objects.create(user=cls.user, date=date(2026, 6, 1), drops=16)
+
+    def setUp(self):
+        self.client.login(username='luka', password='pw')
+
+    def test_the_card_replaces_the_median_gap(self):
+        response = self.client.get(reverse('sleepit:dashboard'),
+                                   headers={'accept-language': 'it'})
+        self.assertContains(response, 'Notti libere, ultimi 90 giorni')
+        self.assertNotContains(response, 'Notti mediane')
