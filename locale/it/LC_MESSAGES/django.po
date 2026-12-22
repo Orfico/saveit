@@ -1743,3 +1743,19 @@ msgstr "Invio…"
 
 msgid "Syncing…"
 msgstr "Sincronizzazione…"
+
+#. SleepIt
+msgid "Hour"
+msgstr "Ora"
+
+#. SleepIt
+msgid "Minutes"
+msgstr "Minuti"
+
+#. SleepIt
+msgid "Year"
+msgstr "Anno"
+
+#. SleepIt
+msgid "No intakes in this period."
+msgstr "Nessuna assunzione in questo periodo."

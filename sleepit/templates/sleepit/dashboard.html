@@ -95,11 +95,21 @@
   <div class="flex items-center justify-between mb-3">
     <h2 class="font-semibold text-gray-900">{% trans "Nights of use per period" %}</h2>
     <div class="flex gap-1 text-sm">
-      <a href="?period=week" class="px-2.5 py-1 rounded-lg {% if period == 'week' %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">{% trans "Weeks" %}</a>
-      <a href="?period=month" class="px-2.5 py-1 rounded-lg {% if period == 'month' %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">{% trans "Months" %}</a>
+      {% comment %}
+        The hrefs carry the other filter too, so without JavaScript the two no
+        longer reset each other. With it, charts.js switches in place.
+      {% endcomment %}
+      <a href="?period=week{% if range_days %}&amp;range={{ range_days }}{% endif %}" data-period="week"
+         aria-pressed="{% if period == 'week' %}true{% else %}false{% endif %}"
+         class="px-2.5 py-1 rounded-lg {% if period == 'week' %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">{% trans "Weeks" %}</a>
+      <a href="?period=month{% if range_days %}&amp;range={{ range_days }}{% endif %}" data-period="month"
+         aria-pressed="{% if period == 'month' %}true{% else %}false{% endif %}"
+         class="px-2.5 py-1 rounded-lg {% if period == 'month' %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">{% trans "Months" %}</a>
     </div>
   </div>
-  <div class="h-56"><canvas id="chartPeriod"></canvas></div>
+  <div class="h-56 relative"><canvas id="chartPeriod"></canvas>
+    <p id="chartPeriodEmpty" hidden class="absolute inset-x-0 top-1/2 -translate-y-1/2 text-sm text-gray-500 text-center">{% trans "No intakes in this period." %}</p>
+  </div>
   <p class="text-xs text-gray-500 mt-2">
     {% trans "The current period is partial. Frequency, not dosage, is where the variation is." %}
   </p>
@@ -110,12 +120,20 @@
   <div class="flex items-center justify-between mb-3">
     <h2 class="font-semibold text-gray-900">{% trans "Drops per night" %}</h2>
     <div class="flex gap-1 text-sm">
-      <a href="?range=30" class="px-2.5 py-1 rounded-lg {% if range_days == 30 %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">30</a>
-      <a href="?range=90" class="px-2.5 py-1 rounded-lg {% if range_days == 90 %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">90</a>
-      <a href="?" class="px-2.5 py-1 rounded-lg {% if not range_days %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">{% trans "All" %}</a>
+      <a href="?range=30&amp;period={{ period }}" data-range="30"
+         aria-pressed="{% if range_days == 30 %}true{% else %}false{% endif %}"
+         class="px-2.5 py-1 rounded-lg {% if range_days == 30 %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">30</a>
+      <a href="?range=90&amp;period={{ period }}" data-range="90"
+         aria-pressed="{% if range_days == 90 %}true{% else %}false{% endif %}"
+         class="px-2.5 py-1 rounded-lg {% if range_days == 90 %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">90</a>
+      <a href="?period={{ period }}" data-range=""
+         aria-pressed="{% if not range_days %}true{% else %}false{% endif %}"
+         class="px-2.5 py-1 rounded-lg {% if not range_days %}bg-gray-900 text-white{% else %}bg-gray-100 text-gray-700{% endif %}">{% trans "All" %}</a>
     </div>
   </div>
-  <div class="h-56"><canvas id="chartTrend"></canvas></div>
+  <div class="h-56 relative"><canvas id="chartTrend"></canvas>
+    <p id="chartTrendEmpty" hidden class="absolute inset-x-0 top-1/2 -translate-y-1/2 text-sm text-gray-500 text-center">{% trans "No intakes in this period." %}</p>
+  </div>
   <p class="text-xs text-gray-500 mt-2">
     {% trans "Dots are intakes; the dashed line is the moving average over the last 5." %}
   </p>

@@ -39,12 +39,23 @@ class DashboardView(SleepitMixin, TemplateView):
                 'drops': profile.default_drops,
             },
         )
+        # Every variant goes out up front so switching weeks/months or the
+        # 30/90/all range happens in the page: a reload sent the reader back to
+        # the top. The data is a few dozen rows, and the query parameters still
+        # pick the initial state, so a refresh or a bookmark keeps the choice.
         ctx['chart_data'] = json.dumps({
-            'trend': stats.trend(user, days=days),
-            'period': stats.by_period(user, period=period),
+            'trend': stats.trend(user),
+            'period': {
+                'week': stats.by_period(user, period='week'),
+                'month': stats.by_period(user, period='month'),
+            },
             'causes': stats.cause_counts(user)['causes'][:8],
             'acute_phase_end': (
                 profile.acute_phase_end.isoformat() if profile.acute_phase_end else None
             ),
+            # The server's date, not the browser's: the range must cut where
+            # stats.trend() would.
+            'today': timezone.localdate().isoformat(),
+            'selected': {'period': period, 'range': days},
         })
         return ctx

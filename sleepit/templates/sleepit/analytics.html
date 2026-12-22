@@ -5,13 +5,18 @@
 {% block content %}
 <div class="flex items-center justify-between mb-4">
   <h1 class="text-xl font-bold text-gray-900">{% trans "Analytics" %}</h1>
-  <form method="get" class="text-sm">
-    <select name="year" onchange="this.form.submit()"
+  {% comment %}
+    analytics.js redraws the calendar when the year changes. Without
+    JavaScript the form still works through the button in <noscript>.
+  {% endcomment %}
+  <form method="get" class="text-sm flex items-center gap-2">
+    <select name="year" id="yearSelect" aria-label="{% trans 'Year' %}"
             class="rounded-lg border border-gray-300 px-2 py-1.5">
       {% for y in available_years %}
       <option value="{{ y }}" {% if y == selected_year %}selected{% endif %}>{{ y }}</option>
       {% endfor %}
     </select>
+    <noscript><button type="submit" class="rounded-lg border border-gray-300 px-2 py-1.5">OK</button></noscript>
   </form>
 </div>
 
@@ -47,7 +52,7 @@
 </section>
 
 <section class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
-  <h2 class="font-semibold text-gray-900 mb-2">{% trans "Calendar" %} {{ selected_year }}</h2>
+  <h2 class="font-semibold text-gray-900 mb-2">{% trans "Calendar" %} <span id="heatmapYear">{{ selected_year }}</span></h2>
   <div id="heatmap" class="overflow-x-auto"></div>
   <p class="text-xs text-gray-500 mt-2">{% trans "Darker means a higher dose." %}</p>
 </section>

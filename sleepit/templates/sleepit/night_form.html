@@ -40,24 +40,27 @@
 
   <section class="bg-white rounded-xl border border-gray-200 p-4 space-y-4">
     <h2 class="font-semibold text-gray-900 text-sm">{% trans "Timings" %}</h2>
-    <div class="grid grid-cols-3 gap-2">
-      <div>
-        <label class="block text-xs text-gray-500 mb-1" for="{{ form.bedtime.id_for_label }}">{{ form.bedtime.label }}</label>
-        {{ form.bedtime }}
-      </div>
-      <div>
-        <label class="block text-xs text-gray-500 mb-1" for="{{ form.intake_time.id_for_label }}">{{ form.intake_time.label }}</label>
-        {{ form.intake_time }}
-      </div>
-      <div>
-        <label class="block text-xs text-gray-500 mb-1" for="{{ form.final_wake.id_for_label }}">{{ form.final_wake.label }}</label>
-        {{ form.final_wake }}
-      </div>
+    {% comment %}
+      One row per time on a phone: three fields of two selects each would leave
+      every select about 50px wide. A fieldset groups each pair, since a single
+      <label for> cannot point at two controls.
+    {% endcomment %}
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {% for field in form.time_fields %}
+      <fieldset class="min-w-0">
+        <legend class="sr-only">{{ field.label }}</legend>
+        <div class="flex items-center justify-between gap-3 sm:block">
+          <span class="text-xs text-gray-500 sm:block sm:mb-1" aria-hidden="true">{{ field.label }}</span>
+          {{ field }}
+        </div>
+        {% for e in field.errors %}<p class="text-xs text-red-600 mt-1">{{ e }}</p>{% endfor %}
+      </fieldset>
+      {% endfor %}
     </div>
     <p class="text-xs text-gray-500">
       {% trans "Times after midnight belong to this night: 02:45 means the small hours of the morning after." %}
     </p>
-    <div class="grid grid-cols-2 gap-2">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
       <div>
         <label class="block text-xs text-gray-500 mb-1" for="{{ form.onset_type.id_for_label }}">{{ form.onset_type.label }}</label>
         {{ form.onset_type }}

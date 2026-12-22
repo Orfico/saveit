@@ -116,42 +116,94 @@
     });
   }
 
-  /* Calendar heatmap: one column per ISO week, one row per weekday. */
+  /* Calendar heatmap: one column per ISO week, one row per weekday.
+
+     Built as DOM rather than as an HTML string. The year now comes from the
+     <select>, which is text from the page; concatenated into innerHTML that
+     would be DOM text reinterpreted as HTML — the pattern CodeQL flagged in
+     loading.js. Nothing here is parsed as markup. */
+  var SVG_NS = 'http://www.w3.org/2000/svg';
   var host = document.getElementById('heatmap');
-  if (host && d.heatmap) {
-    var year = d.year;
+  var yearSelect = document.getElementById('yearSelect');
+  var yearLabel = document.getElementById('heatmapYear');
+  var currentYear = String(d.year);
+
+  function svgEl(name, attrs) {
+    var node = document.createElementNS(SVG_NS, name);
+    Object.keys(attrs).forEach(function (key) { node.setAttribute(key, attrs[key]); });
+    return node;
+  }
+
+  function renderHeatmap() {
+    if (!host || !d.heatmap) return;
+    var data = d.heatmap[currentYear] || {};
+    var year = parseInt(currentYear, 10);
+    var isDark = base.dark();
     var start = new Date(Date.UTC(year, 0, 1));
     var end = new Date(Date.UTC(year, 11, 31));
     var offset = (start.getUTCDay() + 6) % 7;   // Monday-first
     var cell = 11, gap = 2, rows = 7;
     var days = Math.round((end - start) / 86400000) + 1;
     var weeks = Math.ceil((days + offset) / 7);
-    var values = Object.keys(d.heatmap).map(function (k) { return d.heatmap[k]; });
+    var values = Object.keys(data).map(function (k) { return data[k]; });
     var max = values.length ? Math.max.apply(null, values) : 1;
 
-    var svg = ['<svg width="' + (weeks * (cell + gap) + 30) + '" height="' +
-               (rows * (cell + gap) + 18) + '" role="img" aria-label="Calendario ' + year + '">'];
-    ['L', 'M', 'M', 'G', 'V', 'S', 'D'].forEach(function (label, i) {
-      svg.push('<text x="0" y="' + (i * (cell + gap) + cell) + '" font-size="8" fill="' +
-               Chart.defaults.color + '">' + label + '</text>');
+    var svg = svgEl('svg', {
+      width: weeks * (cell + gap) + 30,
+      height: rows * (cell + gap) + 18,
+      role: 'img'
     });
+    svg.setAttribute('aria-label', 'Calendario ' + year);
+
+    ['L', 'M', 'M', 'G', 'V', 'S', 'D'].forEach(function (label, i) {
+      var text = svgEl('text', {
+        x: 0, y: i * (cell + gap) + cell, 'font-size': 8, fill: Chart.defaults.color
+      });
+      text.textContent = label;
+      svg.appendChild(text);
+    });
+
     for (var i = 0; i < days; i++) {
-      var day = new Date(start.getTime() + i * 86400000);
-      var iso = day.toISOString().slice(0, 10);
+      var iso = new Date(start.getTime() + i * 86400000).toISOString().slice(0, 10);
       var index = i + offset;
-      var x = Math.floor(index / 7) * (cell + gap) + 16;
-      var y = (index % 7) * (cell + gap);
-      var drops = d.heatmap[iso];
-      var fill = dark ? '#262a35' : '#eef0f4';
+      var drops = data[iso];
+      var fill = isDark ? '#262a35' : '#eef0f4';
       if (drops) {
-        var intensity = 0.3 + 0.7 * (drops / max);
-        fill = 'rgba(124, 58, 237, ' + intensity.toFixed(2) + ')';
+        fill = 'rgba(124, 58, 237, ' + (0.3 + 0.7 * (drops / max)).toFixed(2) + ')';
       }
-      svg.push('<rect x="' + x + '" y="' + y + '" width="' + cell + '" height="' + cell +
-               '" rx="2" fill="' + fill + '"><title>' + iso +
-               (drops ? ' · ' + drops + ' gocce' : '') + '</title></rect>');
+      var rect = svgEl('rect', {
+        x: Math.floor(index / 7) * (cell + gap) + 16,
+        y: (index % 7) * (cell + gap),
+        width: cell, height: cell, rx: 2, fill: fill
+      });
+      var title = svgEl('title', {});
+      title.textContent = iso + (drops ? ' · ' + drops + ' gocce' : '');
+      rect.appendChild(title);
+      svg.appendChild(rect);
     }
-    svg.push('</svg>');
-    host.innerHTML = svg.join('');
+
+    while (host.firstChild) host.removeChild(host.firstChild);
+    host.appendChild(svg);
+    if (yearLabel) yearLabel.textContent = String(year);
   }
+
+  if (yearSelect) {
+    yearSelect.addEventListener('change', function () {
+      var chosen = yearSelect.value;
+      // Only a year the server actually sent; anything else is ignored.
+      if (!Object.prototype.hasOwnProperty.call(d.heatmap || {}, chosen)) return;
+      currentYear = chosen;
+      renderHeatmap();
+      if (window.history && window.history.replaceState) {
+        var params = new URLSearchParams(window.location.search);
+        params.set('year', chosen);
+        window.history.replaceState(null, '',
+          window.location.pathname + '?' + params.toString() + window.location.hash);
+      }
+    });
+  }
+
+  renderHeatmap();
+  // The calendar is SVG, not a Chart: retheme() would not reach it.
+  base.onRetheme(renderHeatmap);
 })();

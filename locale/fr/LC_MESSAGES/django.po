@@ -1746,3 +1746,19 @@ msgstr "Envoi…"
 
 msgid "Syncing…"
 msgstr "Synchronisation…"
+
+#. SleepIt
+msgid "Hour"
+msgstr "Heure"
+
+#. SleepIt
+msgid "Minutes"
+msgstr "Minutes"
+
+#. SleepIt
+msgid "Year"
+msgstr "Année"
+
+#. SleepIt
+msgid "No intakes in this period."
+msgstr "Aucune prise sur cette période."
