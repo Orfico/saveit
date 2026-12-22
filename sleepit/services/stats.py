@@ -3,7 +3,6 @@
 Pure functions taking a user (and sometimes a queryset) so the dashboard, the
 analytics page and the tests all compute the same numbers the same way.
 """
-import statistics
 from collections import Counter, defaultdict
 from datetime import timedelta
 
@@ -86,10 +85,40 @@ def summary(user, today=None):
     out['last_7'] = _window(nights, today - timedelta(days=7), today)
     out['avg_drops'] = round(sum(n.drops for n in nights) / len(nights), 1)
 
-    gaps = [(later - earlier).days - 1 for earlier, later in zip(dates, dates[1:])]
-    out['median_gap'] = int(statistics.median(gaps)) if gaps else None
+    out['free_90'] = free_nights(user, days=90, today=today)
+    out['free_90_previous'] = free_nights(user, days=90, today=today, shift=90)
 
     return out
+
+
+def free_nights(user, days=90, today=None, shift=0):
+    """Share of nights without medication over a window of completed nights.
+
+    Replaces the median gap between intakes, which read 0 on a diary that was
+    80% medication-free: intakes come in runs, every run adds a row of zero
+    gaps, and more than half the gaps were zero.
+
+    The window ends last night — tonight has not happened yet — and *shift*
+    moves it back to give the comparison period. It never starts before the
+    first recorded night: nights before the diary existed are not free
+    nights, they are nights nobody wrote down.
+    """
+    today = today or timezone.localdate()
+    first = user.sleep_nights.order_by('date').values_list('date', flat=True).first()
+    end = today - timedelta(days=1 + shift)
+    if first is None or first > end:
+        return None
+    start = max(end - timedelta(days=days - 1), first)
+    total = (end - start).days + 1
+    used = medication_nights(user).filter(date__gte=start, date__lte=end).count()
+    free = total - used
+    return {
+        'free': free,
+        'total': total,
+        'share': round(100 * free / total),
+        'start': start,
+        'end': end,
+    }
 
 
 def trend(user, days=None, today=None):

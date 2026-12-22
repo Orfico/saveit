@@ -1762,3 +1762,11 @@ msgstr "Année"
 #. SleepIt
 msgid "No intakes in this period."
 msgstr "Aucune prise sur cette période."
+
+#. SleepIt
+msgid "Free nights, last 90 days"
+msgstr "Nuits sans prise, 90 derniers jours"
+
+#. SleepIt
+msgid "previous 90"
+msgstr "90 précédents"
