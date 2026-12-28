@@ -51,7 +51,8 @@
     <div class="flex items-center justify-between h-14">
       <a href="{% url 'sleepit:dashboard' %}" class="flex items-center gap-2 font-bold text-gray-900">
         <i data-lucide="moon-star" class="w-5 h-5 text-violet-600"></i>
-        <span>SleepIt</span>
+        {# On very narrow screens (<360px) the six nav icons need the room. #}
+        <span class="max-[359px]:sr-only">SleepIt</span>
       </a>
       <div class="flex items-center gap-1">
         {% url 'sleepit:dashboard' as u_dash %}

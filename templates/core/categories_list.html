@@ -65,19 +65,21 @@
                 </div>
 
                 <!-- Edit mode (hidden by default) -->
-                <div id="cat-edit-{{ category.id }}" class="hidden flex items-center gap-2 flex-1">
+                <div id="cat-edit-{{ category.id }}" class="hidden flex flex-wrap items-center gap-2 flex-1 min-w-0">
                     <input type="color" id="cat-edit-color-{{ category.id }}" value="{{ category.color }}"
                            class="w-10 h-10 rounded cursor-pointer border border-gray-300 flex-shrink-0">
                     <input type="text" id="cat-edit-name-{{ category.id }}" value="{{ category.name }}"
-                           class="flex-1 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500">
-                    <button onclick="saveCategory({{ category.id }})"
-                            class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition whitespace-nowrap">
-                        {% trans "Save" %}
-                    </button>
-                    <button onclick="cancelEdit({{ category.id }})"
-                            class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition whitespace-nowrap">
-                        {% trans "Cancel" %}
-                    </button>
+                           class="flex-1 basis-40 min-w-0 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500">
+                    <div class="flex items-center gap-2 ml-auto">
+                        <button onclick="saveCategory({{ category.id }})"
+                                class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition whitespace-nowrap">
+                            {% trans "Save" %}
+                        </button>
+                        <button onclick="cancelEdit({{ category.id }})"
+                                class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition whitespace-nowrap">
+                            {% trans "Cancel" %}
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Action buttons -->
@@ -177,19 +179,21 @@
                         </div>
                     </div>
 
-                    <div id="cat-edit-{{ category.id }}" class="hidden flex items-center gap-2 flex-1">
+                    <div id="cat-edit-{{ category.id }}" class="hidden flex flex-wrap items-center gap-2 flex-1 min-w-0">
                         <input type="color" id="cat-edit-color-{{ category.id }}" value="{{ category.color }}"
                                class="w-10 h-10 rounded cursor-pointer border border-gray-300 flex-shrink-0">
                         <input type="text" id="cat-edit-name-{{ category.id }}" value="{{ category.name }}"
-                               class="flex-1 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500">
-                        <button onclick="saveCategory({{ category.id }})"
-                                class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition whitespace-nowrap">
-                            {% trans "Save" %}
-                        </button>
-                        <button onclick="cancelEdit({{ category.id }})"
-                                class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition whitespace-nowrap">
-                            {% trans "Cancel" %}
-                        </button>
+                               class="flex-1 basis-40 min-w-0 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500">
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button onclick="saveCategory({{ category.id }})"
+                                    class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition whitespace-nowrap">
+                                {% trans "Save" %}
+                            </button>
+                            <button onclick="cancelEdit({{ category.id }})"
+                                    class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition whitespace-nowrap">
+                                {% trans "Cancel" %}
+                            </button>
+                        </div>
                     </div>
 
                     <div id="cat-actions-{{ category.id }}" class="flex items-center gap-1 ml-3 flex-shrink-0">
@@ -249,19 +253,21 @@
                         </div>
                     </div>
 
-                    <div id="cat-edit-{{ category.id }}" class="hidden flex items-center gap-2 flex-1">
+                    <div id="cat-edit-{{ category.id }}" class="hidden flex flex-wrap items-center gap-2 flex-1 min-w-0">
                         <input type="color" id="cat-edit-color-{{ category.id }}" value="{{ category.color }}"
                                class="w-10 h-10 rounded cursor-pointer border border-gray-300 flex-shrink-0">
                         <input type="text" id="cat-edit-name-{{ category.id }}" value="{{ category.name }}"
-                               class="flex-1 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500">
-                        <button onclick="saveCategory({{ category.id }})"
-                                class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition whitespace-nowrap">
-                            {% trans "Save" %}
-                        </button>
-                        <button onclick="cancelEdit({{ category.id }})"
-                                class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition whitespace-nowrap">
-                            {% trans "Cancel" %}
-                        </button>
+                               class="flex-1 basis-40 min-w-0 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-500">
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button onclick="saveCategory({{ category.id }})"
+                                    class="px-3 py-1.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition whitespace-nowrap">
+                                {% trans "Save" %}
+                            </button>
+                            <button onclick="cancelEdit({{ category.id }})"
+                                    class="px-3 py-1.5 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition whitespace-nowrap">
+                                {% trans "Cancel" %}
+                            </button>
+                        </div>
                     </div>
 
                     <div id="cat-actions-{{ category.id }}" class="flex items-center gap-1 ml-3 flex-shrink-0">
