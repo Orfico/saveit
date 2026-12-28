@@ -122,6 +122,9 @@ class CsvImportForm(forms.Form):
         widget=forms.ClearableFileInput(attrs={
             'accept': '.csv,text/csv,text/plain',
             'data-filename-target': 'chosenFile',
+            # Il file input nativo ha una larghezza intrinseca fissa che su
+            # Chrome mobile (etichette localizzate) sborda dalla card.
+            'class': 'block w-full max-w-full text-sm text-gray-700',
         }),
     )
     replace = forms.BooleanField(

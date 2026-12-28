@@ -77,17 +77,18 @@
                 <i data-lucide="search" class="w-4 h-4"></i>
                 {% trans "Search Transactions" %}
             </label>
-            <div class="flex gap-2">
+            {# Mobile: the submit button sits inside the field so the placeholder gets the full width; sm+: separate button. #}
+            <div class="relative flex gap-2">
                 <input
                     type="text"
                     name="search"
                     value="{{ search_query }}"
-                    placeholder="{% trans "Search description, notes, or category..." %}"
-                    class="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    placeholder="{% trans "Description, notes, category" %}"
+                    class="flex-1 min-w-0 border border-gray-300 rounded-lg pl-3 pr-10 sm:px-4 py-2 text-sm sm:text-base focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                 <button
-                    type="submit" data-loading="{% trans 'Importing…' %}"
-                    class="bg-blue-600 hover:bg-blue-700 text-white px-3 sm:px-6 py-2 rounded-lg font-semibold transition flex items-center gap-2 flex-shrink-0"
+                    type="submit" data-loading="{% trans 'Importing…' %}" aria-label="{% trans "Search" %}"
+                    class="absolute right-1 inset-y-1 sm:static bg-blue-600 hover:bg-blue-700 text-white px-2 sm:px-6 sm:py-2 rounded-md sm:rounded-lg font-semibold transition flex items-center gap-2 flex-shrink-0"
                 >
                     <i data-lucide="search" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">{% trans "Search" %}</span>

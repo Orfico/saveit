@@ -949,8 +949,8 @@ msgstr "Sincronizzazione..."
 msgid "Search Transactions"
 msgstr "Cerca transazioni"
 
-msgid "Search description, notes, or category..."
-msgstr "Cerca descrizione, note o categoria..."
+msgid "Description, notes, category"
+msgstr "Descrizione, note, categoria"
 
 msgid "Search"
 msgstr "Cerca"
